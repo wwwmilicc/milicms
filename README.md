@@ -4,11 +4,15 @@
 
 让 AI 写一套静态网页很容易，难的是以后：加一个产品、改一个电话，都要再改 HTML。MILICMS 把做好的网页自动变成模板，栏目、产品、新闻和图片一起放进后台。以后在后台改内容，点一下重新生成，访客看到的始终是纯静态网页。
 
+[![观看 66 秒演示：从静态网页到有后台的网站](docs/images/video-cover.webp)](docs/video/milicms-demo.mp4)
+
+<sub>点图片打开演示视频（66 秒，7 MB）。</sub>
+
 ![左边是 AI 写的静态网页，右边是转换后由 MILICMS 生成的网站](docs/images/before-after.webp)
 
 <sub>示例「山野茶舍」是虚构的，16 个网页由 AI 写成，在 [docs/example/tea-shop](docs/example/tea-shop)，你可以自己转换一遍。</sub>
 
-[**下载最新版**](https://github.com/wwwmilicc/milicms/releases/latest) · [从网页到网站](docs/html-to-site.md) · [部署到主机](docs/deploy.md) · [标签手册](http://www.mili.cc/manual/) · [官网](http://www.mili.cc)
+[**下载最新版**](https://github.com/wwwmilicc/milicms/releases/latest) · [从网页到网站](docs/html-to-site.md) · [部署到主机](docs/deploy.md) · [标签手册](http://www.mili.cc/manual/) · [官网](http://www.mili.cc) · QQ 技术交流群：**1138026580**
 
 ## 三步做出一个网站
 
@@ -95,6 +99,8 @@ php mili/debugger.php make ../docs/example/tea-shop
 
 ## 参与
 
+**QQ 技术交流群：1138026580**，安装、写模板、转换网页的问题都可以在群里交流。
+
 遇到问题或有想法，请提 [Issue](https://github.com/wwwmilicc/milicms/issues)。转换效果不好的网页特别欢迎：附上网页和 `转换报告.txt`，能帮它认得更准。
 
 改代码以后运行测试（用临时目录，不动网站数据）：
@@ -123,7 +129,7 @@ php mili/test/run.php
 
 <img src="docs/images/wechat.png" width="180" alt="作者的微信二维码">
 
-程序本身的问题请提 [Issue](https://github.com/wwwmilicc/milicms/issues)，这样别人也能看到答案。
+程序本身的问题请提 [Issue](https://github.com/wwwmilicc/milicms/issues) 或到 QQ 群 1138026580 里问，这样别人也能看到答案。
 
 ## 米莉和打赏
 
