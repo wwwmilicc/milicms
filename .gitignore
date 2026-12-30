@@ -9,6 +9,7 @@
 /cms/*.exe
 /cms/*.zip
 target/
+cms模板/
 # Local tools and junk
 .claude/
 .playwright-mcp/
