@@ -286,9 +286,9 @@ trait MkOutput
         $models = [
             ['key' => 'product', 'list_template' => $this->modelTemplate('product', 0), 'item_template' => $this->modelTemplate('product', 1), 'fields' => $specFields['product'] ?? []],
         ];
-        foreach (['news' => $zh ? '新闻' : 'News', 'case' => $zh ? '案例' : 'Cases'] as $key => $name) {
+        foreach (['news' => $zh ? '新闻' : 'News', 'case' => $zh ? '案例' : 'Cases'] as $key => $modelName) {
             if (!$this->usesModel($key)) continue;
-            $models[] = ['key' => $key, 'name' => $name, 'kind' => 'list', 'list_template' => $this->modelTemplate($key, 0), 'item_template' => $this->modelTemplate($key, 1),
+            $models[] = ['key' => $key, 'name' => $modelName, 'kind' => 'list', 'list_template' => $this->modelTemplate($key, 0), 'item_template' => $this->modelTemplate($key, 1),
                 'fields' => [['key' => 'summary', 'name' => '摘要', 'type' => 'textarea'], ['key' => 'body', 'name' => '正文', 'type' => 'richtext'],
                     ['key' => 'photos', 'name' => '图片', 'type' => 'images'], ...($specFields[$key] ?? [])]];
         }

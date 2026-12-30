@@ -57,6 +57,13 @@ test('生成模板: a section of cases is of the model 案例 (case), its fields
     same(['案例', ['summary', 'body', 'photos']], [$case['name'], array_column($case['fields'], 'key')]);
 });
 
+test('生成模板: the language of the starter has its own name, also when the site has news or cases', function () {
+    foreach (['cn-corp' => ['zh', '中文', '中文'], 'gbk-table' => ['zh', '中文', '中文'], 'bootstrap-en' => ['en', 'English', 'EN']] as $name => $want) {
+        $languages = json_decode((string) file_get_contents(made_theme($name)['themeDir'] . '/theme.json'), true)['starter']['languages'];
+        same([$want], array_map(fn ($l) => [$l['code'], $l['name'], $l['short']], $languages), $name);
+    }
+});
+
 test('生成模板: a slideshow becomes {slide home} with its slides in the starter; dates, authors, 上一篇 as the pages had them', function () {
     foreach (['cn-corp' => 2, 'bootstrap-en' => 3, 'gbk-table' => 0] as $name => $count) {
         $r = made_theme($name);

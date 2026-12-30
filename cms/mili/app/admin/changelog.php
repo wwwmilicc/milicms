@@ -8,6 +8,14 @@
 declare(strict_types=1);
 
 return [
+    ['version' => '3.21', 'date' => '2026-12-30', 'items' => [
+        [
+            'zh' => '「生成模板」做出的模板，导入初始内容后语言的名称不对的问题已经修好：中文网页的语言以前显示成「案例」，现在是「中文」；英文网页的以前是「Cases」，现在是「English」。MILICMS 调试器 v1.7.11 里也已更新。',
+            'en' => 'A template made from web pages now brings the right name of its language with the starter content: Chinese pages used to give the language the name “案例” (cases) instead of “中文”, English pages “Cases” instead of “English”. The MILICMS debugger v1.7.11 has this too.',
+            'fr' => 'Un modèle créé à partir de pages web apporte désormais le bon nom de langue avec son contenu de départ : les pages chinoises donnaient à la langue le nom « 案例 » (réalisations) au lieu de « 中文 », les pages anglaises « Cases » au lieu de « English ». Le débogueur MILICMS v1.7.11 en profite aussi.',
+            'es' => 'Una plantilla creada a partir de páginas web trae ahora el nombre correcto de su idioma con el contenido inicial: las páginas en chino daban al idioma el nombre «案例» (casos) en vez de «中文», y las páginas en inglés «Cases» en vez de «English». El depurador MILICMS v1.7.11 también lo incluye.',
+        ],
+    ]],
     ['version' => '3.20', 'date' => '2026-12-28', 'items' => [
         [
             'zh' => '栏目的「跳转链接」多了「打开方式」：默认在当前页面打开，也可以选「新页面打开」，这时网站上到这个栏目的链接（菜单、页脚、面包屑、模板里的 <code>[link]</code> 和 <code>{sort:link …}</code>）都另开一个标签页。由程序自动处理，用什么模板都一样，不用改模板；模板自己在链接上写了 <code>target</code> 的，照模板的。栏目的「导出」多了一列 <code>新页面打开(link_new)</code>。',
