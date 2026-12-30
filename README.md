@@ -16,6 +16,8 @@
 2. **拖进来。** 在 Windows 上打开 `MILICMS调试器.exe`，选「生成模板」，把网页文件夹拖进窗口，再点「装进网站」。
 3. **导入，生成。** 在后台导入初始内容，使用这套模板，点「生成全站」。
 
+![MILICMS 调试器的「生成模板」：拖进 16 个网页，认出 6 个栏目、11 条内容](docs/images/debugger-convert.webp)
+
 转换时，它会认出导航、栏目、列表、详情页、参数表和网站信息，换成简短的标签。原来一张张写死的产品卡片：
 
 ```html
@@ -49,7 +51,15 @@
 - **内容管理**：多语言、自定义模型、定时发布、修改历史、回收站、留言表单、访客统计、SEO 和站点地图。
 - **安全**：两步验证、IP 名单、文件变动检查、后台地址和数据库改名。
 
-![后台：编辑产品](cms/template/mili/assets/img/home-entry.webp)
+## 后台和调试器
+
+下面是「山野茶舍」转换以后的后台，点图片看大图。
+
+| | |
+|---|---|
+| [![编辑产品](docs/images/admin-edit.webp)](docs/images/admin-edit.webp)<br>**编辑产品**：文字、图片、参数和发布状态 | [![产品列表](docs/images/admin-products.webp)](docs/images/admin-products.webp)<br>**产品列表**：发布、置顶、推荐，点开关就行 |
+| [![栏目](docs/images/admin-columns.webp)](docs/images/admin-columns.webp)<br>**栏目**：导航和栏目直接在表格里改 | [![模板](docs/images/admin-themes.webp)](docs/images/admin-themes.webp)<br>**模板**：转换好的模板，点一下就换上 |
+| [![安全配置](docs/images/admin-security.webp)](docs/images/admin-security.webp)<br>**安全配置**：登录保护、自动退出和密码规则 | [![调试器的模板标签](docs/images/debugger-tags.webp)](docs/images/debugger-tags.webp)<br>**调试器**：点一下就复制标签，边写模板边查 |
 
 ## 适合谁
 
@@ -101,9 +111,27 @@ php mili/test/run.php
 | `cms/template/` | 模板 |
 | `docs/` | 文档和示例 |
 
-## 名字的由来
+## 需要帮忙做网站？
+
+可以找作者，按需求报价：
+
+- **做企业网站**：给资料，交付一个有后台的网站
+- **网页转后台**：已经有 AI 写好的网页，帮你转换、上线，教会你用
+- **长期维护**：更新、备份和改内容
+
+邮箱：<cxyx@qq.com>，或者用微信扫码加好友，请注明 MILICMS：
+
+<img src="docs/images/wechat.png" width="180" alt="作者的微信二维码">
+
+程序本身的问题请提 [Issue](https://github.com/wwwmilicc/milicms/issues)，这样别人也能看到答案。
+
+## 米莉和打赏
 
 米莉是作者的小狗。MILICMS 为纪念它而做，开源给每一个想要自己网站的人。
+
+程序免费，打赏全凭心意。如果它帮到了你，欢迎用微信扫码，支持作者照顾小狗和家人。点一个 Star 也是很大的鼓励，谢谢你！
+
+<img src="docs/images/tip.png" width="200" alt="微信支付打赏码">
 
 ## 许可证
 
