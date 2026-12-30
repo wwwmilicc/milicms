@@ -27,8 +27,6 @@
 | `cms/template/` | 网站模板 |
 | `cms/upload/media/` | 上传的图片，不进仓库 |
 | `cms/html/` | 生成的网页，不进仓库 |
-| `dev/exe/` | Windows 调试器的 Rust 源码 |
-| `dev/doc/开发手册.md` | 模板开发手册 |
 
 ## 开发
 
@@ -38,11 +36,7 @@ php mili/test/run.php        # 测试，用临时目录，不动网站数据
 php mili/build.php           # 重新生成 html/
 ```
 
-生成 Windows 调试器（需要 Rust、Visual Studio 的 C++ 生成工具和 PHP 8.3），在仓库根目录运行：
-
-```
-powershell -NoProfile -ExecutionPolicy Bypass -File dev\exe\build.ps1
-```
+模板的写法见后台的「开发手册」页。
 
 ## 许可证
 

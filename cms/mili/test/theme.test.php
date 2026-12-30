@@ -367,6 +367,7 @@ test('a theme that lacks the pages newslist and news shows the news with list an
 });
 
 test('Mili of the page heads of mili is the rig of doc/millie, with less motion respected', function () {
+    if (!is_dir(dirname(ROOT) . '/dev/doc/millie')) return; // the public repository has no dev/
     require_once ROOT . '/mili/tools/millie.php';
     ok(millie_js(ROOT) === file_get_contents(ROOT . '/template/mili/assets/js/millie.js'), 'template/mili/assets/js/millie.js is not the rig of doc/millie: run php mili/tools/millie.php');
 });

@@ -397,8 +397,8 @@ test('开发手册: every tag with an example that the site templates accept, in
     $b->post('prefs', [], ['lang' => 'en', 'back' => '?r=help']);
     ok(str_contains($en = $b->get('help')->body, '<title>Developer manual') && str_contains($en, '<h2>About MILICMS</h2>') && str_contains($en, 'in memory of Mili') && str_contains($en, 'dog food for Mili'), 'the manual is not in English');
     ok(str_starts_with($b->get('help', ['format' => 'md'])->body, '# MILICMS developer manual'), 'the Markdown manual is not in English');
-    // dev/doc/开发手册.md is the Markdown without the site's names: mili/tools/manual.php writes it again after help.php changes.
-    same(help_markdown('zh'), file_get_contents(dirname(ROOT) . '/dev/doc/开发手册.md'));
+    // dev/doc/开发手册.md is the Markdown without the site's names: mili/tools/manual.php writes it again after help.php changes. The public repository has no dev/.
+    if (is_dir(dirname(ROOT) . '/dev/doc')) same(help_markdown('zh'), file_get_contents(dirname(ROOT) . '/dev/doc/开发手册.md'));
     // So are the chapters of the 开发手册 section of the theme mili, which a save keeps as they are.
     $mili = json_decode(file_get_contents(ROOT . '/template/mili/theme.json'), true)['starter'];
     same(help_starter_entries('manual', array_column($mili['languages'], 'code')), array_values(array_filter($mili['entries'], fn ($e) => $e['column'] === 'manual')));

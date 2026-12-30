@@ -1,4 +1,0 @@
-// File icon and manifest of the exe; build.rs compiles this with rc.exe when it finds one.
-// The icon is the site's ICO.ico, also used for the tray (src/main.rs).
-1 ICON "../doc/ICO.ico"
-1 24 "app.manifest"

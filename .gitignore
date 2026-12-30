@@ -23,9 +23,6 @@ target/
 Thumbs.db
 Desktop.ini
 .DS_Store
-# Internal notes; only what the program and its tests need is published
+# Internal notes and tools
 /CLAUDE.md
-/dev/doc/*
-!/dev/doc/ICO.ico
-!/dev/doc/开发手册.md
-!/dev/doc/millie/
+/dev/
