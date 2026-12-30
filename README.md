@@ -4,9 +4,9 @@
 
 让 AI 写一套静态网页很容易，难的是以后：加一个产品、改一个电话，都要再改 HTML。MILICMS 把做好的网页自动变成模板，栏目、产品、新闻和图片一起放进后台。以后在后台改内容，点一下重新生成，访客看到的始终是纯静态网页。
 
-[![观看 66 秒演示：从静态网页到有后台的网站](docs/images/video-cover.webp)](https://github.com/wwwmilicc/milicms/raw/main/docs/video/milicms-demo.mp4)
+https://github.com/user-attachments/assets/5bc24201-1d87-45d6-b48c-ab41a6f07874
 
-<sub>点图片下载演示视频（MP4，66 秒，7 MB），下载后打开观看。</sub>
+<sub>66 秒演示。播放不了时，可以[下载视频](https://github.com/wwwmilicc/milicms/raw/main/docs/video/milicms-demo.mp4)（MP4，7 MB）。</sub>
 
 ![左边是 AI 写的静态网页，右边是转换后由 MILICMS 生成的网站](docs/images/before-after.webp)
 
