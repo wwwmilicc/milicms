@@ -1,0 +1,38 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}{{ row ? '修改表单' : '新增表单' }}{% endblock %}
+{% block crumbs %}<a href="{{ url('slides') }}">扩展</a> › <a href="{{ url('forms') }}">自定义表单</a> ›{% endblock %}
+{% block heading %}{{ row ? '修改表单' : '新增表单' }}{% if row %} <code>{{ row.code }}</code>{% endif %}{% endblock %}
+{% block intro %}<p>网站模板里写 <code>{include custom-form code={{ form.code ?: '代号' }}}</code> 就显示这个表单，访客提交的内容存进「表单留言」。</p>{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。什么都没有保存。</p>{% endif %}
+<form method="post" action="{{ url('form', row ? {id: row.id} : {}) }}" class="card" data-guard>
+  {{ csrf_field() }}
+  <div class="grid">
+    <label>名称 <input name="name" value="{{ form.name }}" required maxlength="40" placeholder="产品反馈">
+      <small>后台里看的名称，也是邮件的标题。</small>{{ m.error(errors, 'name') }}</label>
+    <label>代号 <input name="code" value="{{ form.code }}" required maxlength="30" pattern="[a-z][a-z0-9_\-]*" placeholder="feedback" autocomplete="off" spellcheck="false"{% if locked %} readonly{% endif %}>
+      <small>{{ locked ? '网站模板用这个代号显示表单，不能改。' : '小写英文字母开头，网站模板用它找到这个表单。' }}</small>{{ m.error(errors, 'code') }}</label>
+  </div>
+  <h2>字段</h2>
+  <p class="hint">按「顺序」从小到大显示。代号用小写英文，例如 name、email；「邮箱」类型的是回复地址。空行用来新增。</p>
+  <table class="list columns">
+    <thead><tr><th>顺序</th><th>代号</th><th>类型</th><th>必填</th>{% for l in languages %}<th>{{ m.lang(l) }}</th>{% endfor %}<th>删除</th></tr></thead>
+    <tbody>
+    {% for f in form.fields %}
+    {% set i = loop.index0 %}
+    {% set name = 'fields[' ~ i ~ ']' %}
+    <tr>
+      <td>{% if f.old %}<input type="hidden" name="{{ name }}[old]" value="1">{% endif %}<input class="cell sort" name="{{ name }}[sort]" value="{{ f.sort }}" inputmode="numeric" pattern="[0-9]+" aria-label="第 {{ i + 1 }} 行的顺序"></td>
+      <td><input class="cell slug" name="{{ name }}[key]" value="{{ f.key }}" maxlength="30" pattern="[a-z][a-z0-9_]*" placeholder="{{ f.old ? '' : '新字段' }}" autocomplete="off" spellcheck="false" aria-label="第 {{ i + 1 }} 行的代号">{{ m.error(errors, 'row' ~ i) }}</td>
+      <td><select class="cell" name="{{ name }}[type]" aria-label="第 {{ i + 1 }} 行的类型">{% for t, label in types %}<option value="{{ t }}"{% if t == f.type %} selected{% endif %}>{{ label|tr }}</option>{% endfor %}</select></td>
+      <td><input type="checkbox" name="{{ name }}[required]" value="1"{% if f.required %} checked{% endif %} aria-label="第 {{ i + 1 }} 行必填"></td>
+      {% for l in languages %}<td><input class="cell name" name="{{ name }}[label][{{ l.code }}]" value="{{ f.label[l.code] ?? '' }}" maxlength="60" aria-label="第 {{ i + 1 }} 行的{{ l.name }}名称"></td>{% endfor %}
+      <td>{% if f.old %}<input type="checkbox" name="{{ name }}[delete]" value="1"{% if f.delete %} checked{% endif %} aria-label="删除第 {{ i + 1 }} 行">{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <p class="actions"><button class="primary">保存</button></p>
+</form>
+{% endblock %}

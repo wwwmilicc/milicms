@@ -1,0 +1,18 @@
+{# 站内搜索: with this file the site gets a search page in each language (/search/, /zh/search/ …), what it searches
+   ({search:index}, the published pages of that language) and the script that searches ({search:script}). The script
+   fills [data-search-results] with a link for each page that has every word of ?q=, and [data-search-count] with
+   data-some, {n} being how many, or data-none. #}
+{set name={label:search.title}}
+{include header}
+<div class="wrap">
+<h1>{page:name}</h1>
+<form class="search" data-search action="{search:link}" role="search">
+<input type="search" name="q" aria-label="{label:search.title}" placeholder="{label:search.placeholder}">
+<button>{label:search.button}</button>
+</form>
+<p class="intro" data-search-count data-none="{label:search.none}" data-some="{label:search.some}"></p>
+<ul class="results" data-search-results></ul>
+</div>
+<script src="{search:index}" defer></script>
+<script src="{search:script}" defer></script>
+{include footer}

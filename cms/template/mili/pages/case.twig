@@ -1,0 +1,16 @@
+{# 案例详情（案例模型的详情页模板）：图片在最上面，模型里自己加的字段也会列出来。 #}
+{include header}
+<article>
+<section class="page-head">
+<div class="wrap narrow">
+{include breadcrumb}
+<h1>{content:title}</h1>
+<p class="meta"><time datetime="{content:date}">{content:date}</time></p>
+</div>
+</section>
+<div class="wrap page-body narrow">
+{include entry-fields}
+{include prevnext}
+</div>
+</article>
+{include footer}

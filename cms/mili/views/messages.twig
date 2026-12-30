@@ -1,0 +1,88 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}表单留言{% endblock %}
+{% block heading %}扩展{% endblock %}
+{% block actions %}{% if waiting and mail_ready %}{{ m.post('messages.send', {}, '现在发送', '现在把 ' ~ waiting ~ ' 条留言发给 ' ~ mail_to ~ '？', 'primary') }}{% endif %}{% endblock %}
+{% block tabs %}{{ m.extend_tabs('messages', allowed) }}{% endblock %}
+{% block intro %}<p>网站表单提交的留言存在这里，每天汇总成一封邮件，发给「扩展 › 邮件通知」的收件人。</p>{% endblock %}
+{% block main %}
+{# What the list's links and buttons keep: the form shown, then the page. #}
+{% set filter = {form: code}|filter(v => v) %}
+{% set here = filter|merge(pager.page > 1 ? {page: pager.page} : {}) %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。什么都没有保存。</p>{% endif %}
+{% if full %}<p class="flash error">已经存了 {{ full }} 条留言，最多存 {{ kept_max }} 条。存满以后，每来一条新的就自动删掉最旧的一条，要保留的请先抄下来。</p>{% endif %}
+<form method="post" action="{{ url('messages.config') }}" class="card" data-guard>
+  {{ csrf_field() }}
+  <section class="part">
+    <header><h2>接收和每日汇总</h2></header>
+    <div>
+    <label>接收地址 <input type="text" inputmode="url" name="url" value="{{ form.url }}" placeholder="/form.php" maxlength="300" spellcheck="false" autocomplete="off">
+      <small>网站的表单把留言发到这个地址。网站和后台在同一个域名时填 <code>/form.php</code>，以后换域名、换成 HTTPS 都不用改。不在同一个域名时，填{% if suggest %} {{ suggest }}{% else %}绑定到 mili/public 的子域名加 /form.php{% endif %}。空着时，留言用 FormSubmit 发到「站点」页的邮箱。</small>{{ m.error(errors, 'url') }}</label>
+    <label class="check"><input type="checkbox" name="code" value="1"{% if form.code %} checked{% endif %}> 发送前要填验证码</label>
+    <p class="hint">访客先填图片里的 5 个数字，挡住自动发垃圾信息的程序。保存后马上生效，不用生成全站。留言用 FormSubmit 发送时没有这一步。</p>
+    <label class="check"><input type="checkbox" name="digest" value="1"{% if form.digest %} checked{% endif %}> 每天汇总发送一次</label>
+    <label>发送时间 <input type="time" name="time" value="{{ form.time }}" required>
+      <small>北京时间。过了这个时间，网站收到留言或计划任务打开接收地址时发出。</small>{{ m.error(errors, 'time') }}</label>
+    {% if not mail_ready %}
+    <p class="flash error">「扩展 › 邮件通知」还没有填好邮件服务器和收件人，留言只存在这里，不会发出。{% if 'config' in allowed %}<a href="{{ url('config.mail') }}">去填写</a>{% endif %}</p>
+    {% endif %}
+    <p class="hint">
+      {%- if form.digest and mail_ready %}下次汇总：{{ next|date('Y-m-d H:i') }} 以后，发给 {{ mail_to }}。{% elseif not form.digest %}没有开启每天汇总，留言只存在这里。{% endif %}
+      {%- if waiting %} {{ waiting }} 条留言等着发送。{% endif %}
+      {%- if error %}<br>上次汇总没有发出（{{ tried|date('Y-m-d H:i') }}）：{{ error|tr }} 半小时后再试。{% elseif ran %}<br>上次汇总：{{ ran|date('Y-m-d H:i') }}，发出 {{ sent }} 条留言。{% endif -%}
+    </p>
+    </div>
+  </section>
+  <p class="actions"><button class="primary">保存</button></p>
+</form>
+
+<section class="card">
+  <form method="get" class="toolbar">
+    <input type="hidden" name="r" value="messages">
+    <label>表单
+      <select name="form" data-autosubmit>
+        <option value="">全部表单</option>
+        {% for c, f in forms %}<option value="{{ c }}"{% if c == code %} selected{% endif %}>{{ f.name }}（{{ c }}）</option>{% endfor %}
+      </select>
+    </label>
+    <button>筛选</button>
+  </form>
+  {% if rows %}
+  <table class="list messages">
+    <thead><tr>
+      <th class="check"><input type="checkbox" data-check-all="batch" aria-label="勾选本页全部" hidden></th>
+      <th>收到时间</th><th>表单</th><th>内容</th><th>状态</th><th><span class="sr-only">操作</span></th>
+    </tr></thead>
+    <tbody>
+    {% for msg in rows %}
+    <tr>
+      <td class="check"><input type="checkbox" name="ids[]" value="{{ msg.id }}" form="batch" aria-label="勾选这条留言"></td>
+      <td class="nowrap">{{ msg.created|date('Y-m-d H:i') }}</td>
+      <td>{{ msg.form_name }}</td>
+      <td><details class="message"><summary>{{ msg.summary }}</summary>
+        <table class="kv">
+          {% for v in msg.values %}<tr><th>{{ v.label }}</th><td>{{ v.value }}</td></tr>{% endfor %}
+          {% if msg.lang %}<tr><th>页面语言</th><td>{{ msg.lang }}</td></tr>{% endif %}
+          {% if msg.page %}<tr><th>页面</th><td>{{ msg.page }}</td></tr>{% endif %}
+          <tr><th>IP 地址</th><td>{{ msg.ip }}</td></tr>
+        </table>
+      </details></td>
+      <td>{% if msg.mailed %}<span class="badge ok" title="{{ msg.mailed|date('Y-m-d H:i') }}">已发送</span>{% else %}<span class="badge draft">待发送</span>{% endif %}</td>
+      <td class="act">{{ m.post('messages', here|merge({id: msg.id}), '删除', '删除这条留言？删除后不能恢复。', 'small danger') }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="list-tools">
+    <form method="post" action="{{ url('messages', here) }}" id="batch" class="batch">
+      {{ csrf_field() }}
+      <span class="batch-label">勾选的留言</span>
+      <button class="small danger" data-confirm="删除勾选的留言？删除后不能恢复。">删除</button>
+    </form>
+  </div>
+  {{ m.pager(pager, 'messages', filter) }}
+  {% else %}
+  <p class="empty-note">{{ code ? '这个表单还没有留言。' : '还没有留言。' }}</p>
+  {% endif %}
+</section>
+{% endblock %}

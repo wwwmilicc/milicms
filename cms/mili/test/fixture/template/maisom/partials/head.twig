@@ -1,0 +1,43 @@
+{# The <head> of every page: the title and description the page set, this page in every language, the statistics. #}
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{page:title}</title>
+<meta name="description" content="{page:description}">
+{if({site:keywords})}
+<meta name="keywords" content="{site:keywords}">
+{/if}
+<link rel="canonical" href="{lang:url}">
+{lang}
+<link rel="alternate" hreflang="[lang:hreflang]" href="[lang:url]">
+{/lang}
+{lang}{if([lang:default])}
+<link rel="alternate" hreflang="x-default" href="[lang:url]">
+{/if}{/lang}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="MAISOM">
+<meta property="og:title" content="{page:title}">
+<meta property="og:description" content="{page:description}">
+<meta property="og:url" content="{lang:url}">
+<meta property="og:locale" content="{lang:og_locale}">
+<meta property="og:image" content="{page:base_url}/assets/img/og-image.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="MAISOM">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#F7F4EE">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="/assets/img/favicon-32.png">
+<link rel="apple-touch-icon" href="/assets/img/apple-touch-icon.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+<script src="/assets/js/site.js" defer></script>
+{# Visitor statistics, when the 站点信息 page has a code; the codes are checked before every build. #}
+{if({site:ga4})}
+<script async src="https://www.googletagmanager.com/gtag/js?id={site:ga4|url_encode}"></script>
+<script>window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}gtag('js',new Date());gtag('config','{site:ga4}');</script>
+{/if}
+{if({site:baidu})}
+<script>var _hmt=_hmt||[];</script>
+<script async src="https://hm.baidu.com/hm.js?{site:baidu|url_encode}"></script>
+{/if}
+</head>

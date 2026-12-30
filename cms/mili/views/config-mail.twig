@@ -1,0 +1,45 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}邮件通知{% endblock %}
+{% block heading %}扩展{% endblock %}
+{% block tabs %}{{ m.extend_tabs('config.mail', allowed) }}{% endblock %}
+{% block intro %}<p>后台有要紧的事时发邮件告诉你，用你自己邮箱的 SMTP 发。</p>{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。什么都没有保存。</p>{% endif %}
+<form method="post" action="{{ url('config.mail') }}" class="card" data-guard>
+  {{ csrf_field() }}
+  <section class="part">
+    <header><h2>发件邮箱</h2></header>
+    <div>
+    <div class="grid">
+      <label>SMTP 服务器 <input name="host" value="{{ form.host }}" placeholder="smtp.qq.com" maxlength="253" autocomplete="off" spellcheck="false">
+        <small>QQ 邮箱是 smtp.qq.com，163 邮箱是 smtp.163.com。</small>{{ m.error(errors, 'host') }}</label>
+      <label>加密方式 <select name="secure">{% for k, label in secures %}<option value="{{ k }}"{% if form.secure == k %} selected{% endif %}>{{ label|tr }}</option>{% endfor %}</select>
+        {{ m.error(errors, 'secure') }}</label>
+      <label>端口 <input type="number" name="port" value="{{ form.port }}" min="1" max="65535" required>
+        <small>SSL/TLS 一般是 465，STARTTLS 一般是 587。</small>{{ m.error(errors, 'port') }}</label>
+      <label>账号 <input name="user" value="{{ form.user }}" placeholder="name@example.com" maxlength="200" autocomplete="off" spellcheck="false">
+        <small>一般就是这个邮箱的地址。</small>{{ m.error(errors, 'user') }}</label>
+      <label>密码或授权码 <input type="password" name="password" maxlength="500" autocomplete="new-password" placeholder="{{ has_password ? '已经保存，不改就空着' : '' }}">
+        <small>QQ、163 邮箱填“授权码”，不是登录密码。加密保存。</small>{{ m.error(errors, 'password') }}</label>
+      <label>发件人 <input type="email" name="from" value="{{ form.from }}" placeholder="和账号一样就空着" maxlength="200">
+        {{ m.error(errors, 'from') }}</label>
+    </div>
+    {% if has_password %}<label class="check"><input type="checkbox" name="forget_password" value="1"> 删除保存的密码</label>{% endif %}
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>发给谁，什么时候发</h2></header>
+    <div>
+    <label>收件人 <textarea name="to" rows="2" placeholder="owner@example.com" spellcheck="false">{{ form.to }}</textarea>
+      <small>最多 {{ max_to }} 个邮箱，用逗号或换行隔开。</small>{{ m.error(errors, 'to') }}</label>
+    <fieldset>
+      <legend>这些事发生时发邮件</legend>
+      {% for k, label in events %}<label class="check"><input type="checkbox" name="{{ k }}" value="1"{% if form[k] %} checked{% endif %}> {{ label|tr }}</label>{% endfor %}
+    </fieldset>
+    <p class="hint">邮件没发出去不影响后台：原因写在「日志」里，类别是“邮件”。</p>
+    </div>
+  </section>
+  <p class="actions"><button class="primary">保存</button><button name="test" value="1">保存并发送测试邮件</button></p>
+</form>
+{% endblock %}

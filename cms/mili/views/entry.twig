@@ -1,0 +1,209 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{# 预览, beside 保存: the page of the language whose tab is open (admin.js) in a new tab of the browser. #}
+{% macro preview(at, languages) %}<button name="lang" value="{{ (languages|filter(l => l.is_default)|first).code }}" formaction="{{ url('entry.preview', at) }}" formtarget="_blank" formnovalidate data-preview>预览</button>{% endmacro %}
+{% block title %}{{ entry ? '编辑' ~ model.name ~ ' ' ~ entry.slug : (model or asked ? '新增' ~ (model ?: asked).name : '新增内容') }}{% endblock %}
+{% block head %}{% if model %}{% include 'editor-head.twig' %}{% endif %}{% endblock %}
+{% block crumbs %}{% if single %}<a href="{{ url('pages') }}">单页</a>{% elseif model or asked %}<a href="{{ url('entries', home ? {column: home.id} : {model: asked.key}) }}">{{ (model ?: asked).name|content_label }}</a>{% else %}内容{% endif %} ›{% endblock %}
+{% block heading %}{{ entry ? '编辑' ~ model.name : (model or asked ? '新增' ~ (model ?: asked).name : '新增内容') }}{% if entry %} <code>{{ single ? home.name : entry.slug }}</code>{% endif %}{% endblock %}
+{% block actions %}{% if single %}<a class="button" href="{{ url('column', {id: home.id}) }}">栏目设置</a>{% elseif entry %}{{ m.post('entry.copy', {id: entry.id}, '复制一份', '', '', '复制成一条新的草稿，内容和图片都一样') }}{% endif %}{% endblock %}
+{% block tabs %}{% if not entry and (model or (asked and not closed)) %}{{ m.content_tabs(model ?: asked, true, model ? home.id : 0) }}{% endif %}{% endblock %}
+{% block intro %}{% if single and entry.status == 'draft' %}<p>这个单页的状态是关，网站上不显示。在<a href="{{ url('pages') }}">单页</a>里打开。</p>{% elseif single and home.link %}<p>这个单页设了跳转链接，网站上打开的是 <code>{{ home.link }}</code>，下面的内容不显示。要显示，在<a href="{{ url('column', {id: home.id}) }}">栏目设置</a>里清空它。</p>{% elseif route %}<p>网站上的地址：<code>/{{ route }}</code>（每种启用的语言各一页）</p>{% elseif single %}<p>不单独成页：内容显示在网站模板放它的地方，例如首页的一段。</p>{% endif %}{% endblock %}
+{% block main %}
+{% if not model and closed %}
+<section class="card"><p class="empty-note">{% if asked %}{{ m.no_column(asked.name) }}{% else %}还没有能放内容的栏目。先在「网站 › 栏目」里新增一个。{% endif %}</p></section>
+{% elseif not model %}
+{# A new entry: its column decides its model, so its fields. #}
+<form method="get" class="card">
+  <input type="hidden" name="r" value="entry">
+  <label>放在哪个栏目
+    <select name="column" required>
+      <option value="">请选择</option>
+      {% for c in columns %}{{ m.column_option(c, false, not c.open) }}{% endfor %}
+    </select>
+    <small>栏目的模型决定要填哪些项目。单页在「单页」里编辑。</small>
+  </label>
+  <p class="actions"><button class="primary">下一步</button></p>
+</form>
+{% else %}
+{% set at = entry ? {id: entry.id} : {column: home.id} %}
+{% if draft and draft.open %}<p class="flash ok">下面是 {{ draft.time|date('Y-m-d H:i') }} 自动保存的内容，检查以后点「保存」才生效。</p>
+{% elseif draft %}<div class="flash warn note-line"><span>上次有内容没有点「保存」，已在 {{ draft.time|date('Y-m-d H:i') }} 自动保存。</span><a class="button small" href="{{ url('entry', at|merge({draft: 1})) }}">恢复</a>{{ m.post('entry.autosave', at, '丢掉', '丢掉自动保存的内容？', 'small', '', {do: 'drop'}) }}</div>{% endif %}
+{% if problems %}<div class="flash error"><p>下面的问题改好以前，网站不会更新：</p><ul>{% for p in problems %}<li>{{ p }}</li>{% endfor %}</ul></div>{% endif %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。</p>{% endif %}
+
+{# What is written at the left, how it is published at the right: the button stays in view beside a long text. The form
+   and the cards of photos under it (each a form of its own) share the left column; a single page has no right one. #}
+<div class="editor{{ single ? ' one' }}">
+<form method="post" action="{{ url('entry', at) }}" data-guard data-autosave="{{ url('entry.autosave', at) }}">
+  {{ csrf_field() }}
+  {% set other = fields|filter(f => f.lang_mode != 'each' and f.type not in ['image', 'images']) %}
+  <div class="editor-main">
+    {# Written in each language: one tab per language. #}
+    {% set each = fields|filter(f => f.lang_mode == 'each' and f.type not in ['image', 'images']) %}
+    <section class="card">
+      <div class="tabs" data-tabs>
+      {% for l in languages %}
+      <fieldset class="lang" data-lang="{{ l.code }}">
+        <legend>{{ m.lang(l) }}</legend>
+        {% for f in each %}
+        <label>{{ f.name }}{% if f.required %}（必填）{% endif %}
+          {{ m.control(f, 'f[' ~ f.key ~ '][' ~ l.code ~ ']', form.f[f.key][l.code] ?? '', f.name) }}
+          {% if f.help %}<small>{{ f.help }}</small>{% endif %}
+          {{ m.error(errors, 'f.' ~ f.key ~ '.' ~ l.code) }}
+        </label>
+        {% endfor %}
+        {% if not single %}{{ m.seo(form.seo, l, errors) }}{% endif %}
+      </fieldset>
+      {% endfor %}
+      </div>
+      {% if single %}<p class="hint">这个页面的 SEO 标题、关键词和描述在<a href="{{ url('column', {id: home.id}) }}">栏目设置</a>里填。</p>{% endif %}
+      {% if single and not other %}<p class="actions"><button class="primary">保存</button>{{ _self.preview(at, languages) }}<span class="autosaved" role="status"></span></p>{% endif %}
+    </section>
+
+    {# The same in every language, or as this entry chooses: one row each. #}
+    {% if other %}
+    <section class="card">
+      <h2>其他项目</h2>
+      <p class="hint">所有语言都一样的（例如型号）只填一次；要翻译的选“分语言填写”。</p>
+      <table class="specs">
+        <tbody>
+        {% for f in other %}
+        {% set v = form.f[f.key] %}
+        <tr>
+          <th scope="row">{{ f.name }}{% if f.required %}（必填）{% endif %}</th>
+          {% if f.lang_mode == 'either' %}
+          <td>
+            <select name="f[{{ f.key }}][mode]" data-spec-mode aria-label="{{ f.name }}：填写方式">
+              <option value="same"{% if v.mode != 'lang' %} selected{% endif %}>所有语言相同</option>
+              <option value="lang"{% if v.mode == 'lang' %} selected{% endif %}>分语言填写</option>
+            </select>
+          </td>
+          <td>
+            <div class="spec-same">{{ m.control(f, 'f[' ~ f.key ~ '][same]', v.same ?? '', f.name) }}</div>
+            <div class="spec-lang">
+              {% for l in languages %}<label class="inline-label">{{ l.short }} {{ m.control(f, 'f[' ~ f.key ~ '][' ~ l.code ~ ']', v[l.code] ?? '', f.name ~ '（' ~ l.name ~ '）') }}</label>{% endfor %}
+            </div>
+          {% else %}
+          <td colspan="2">
+            {{ m.control(f, 'f[' ~ f.key ~ '][same]', v.same ?? '', f.name) }}
+          {% endif %}
+            {% if f.help %}<small>{{ f.help }}</small>{% endif %}
+            {{ m.error(errors, 'f.' ~ f.key) }}
+            {% for l in languages %}{{ m.error(errors, 'f.' ~ f.key ~ '.' ~ l.code) }}{% endfor %}
+          </td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table>
+      {% if single %}<p class="actions"><button class="primary">保存</button>{{ _self.preview(at, languages) }}<span class="autosaved" role="status"></span></p>{% endif %}
+    </section>
+    {% endif %}
+  </div>
+
+  {% if not single %}
+  <div class="editor-side">
+    <section class="card">
+      <h2>发布</h2>
+      <fieldset class="status">
+        <legend>状态</legend>
+        <label class="check"><input type="radio" name="status" value="published"{% if form.status == 'published' %} checked{% endif %}> 发布</label>
+        <label class="check"><input type="radio" name="status" value="draft"{% if form.status not in ['published', 'timed'] %} checked{% endif %}> 草稿（网站上不显示）</label>
+        <label class="check"><input type="radio" name="status" value="timed"{% if form.status == 'timed' %} checked{% endif %}> 定时发布</label>
+        <div class="timed"><input type="datetime-local" name="publish_at" value="{{ form.publish_at ?? '' }}" aria-label="定时发布的时间（北京时间）">
+          <small>北京时间。到时间后有人打开网站或后台，就自动发布并生成网站，别的还没有生成的修改也一起更新。</small></div>
+        {{ m.error(errors, 'publish_at') }}
+      </fieldset>
+      <fieldset class="status">
+        <legend>置顶和推荐</legend>
+        <label class="check"><input type="checkbox" name="pinned" value="1"{% if form.pinned %} checked{% endif %}> 置顶（在列表里排最前）</label>
+        <label class="check" title="{{ '模板用 {list featured} 列出' }}"><input type="checkbox" name="featured" value="1"{% if form.featured %} checked{% endif %}> 推荐（显示在推荐的位置）</label>
+      </fieldset>
+      <label>栏目
+        <select name="column" required>
+          {% for c in columns %}{{ m.column_option(c, c.id == form.column, not c.open) }}{% endfor %}
+        </select>
+        {{ m.error(errors, 'column') }}
+      </label>
+      <label>网址名
+        <input name="slug" value="{{ form.slug }}" required pattern="[a-z0-9\-]+" placeholder="portable-mini-fan">
+        <small>只用小写字母、数字和 -。发布后再改，旧网址会自动跳转到新网址。</small>
+        {{ m.error(errors, 'slug') }}
+      </label>
+      <label>日期
+        <input type="date" name="date" value="{{ form.date }}">
+        <small>可以不填。通用列表页按日期排，新的在前。</small>
+        {{ m.error(errors, 'date') }}
+      </label>
+      <label>页面模板
+        <select name="template">{{ m.template_options(form.template, templates, m.follow_template(template_auto, templates, '默认：'), 'item') }}</select>
+        <small>这条内容的页面用哪个模板。模板里有专门给它做的页面（模板名加网址名，例如 product-oa）时，默认就用那一个。要普通的单页，选「单页」里的。</small>
+        {{ m.error(errors, 'template') }}
+      </label>
+      <p class="actions"><button class="primary">保存</button>{{ _self.preview(at, languages) }}</p>
+      <p class="autosaved" role="status"></p>
+    </section>
+  </div>
+  {% endif %}
+</form>
+
+{# Photos are uploaded one by one, outside the form: the entry must exist first. #}
+{% for f in fields|filter(f => f.type in ['image', 'images']) %}
+{% set list = photos[f.id] ?? [] %}
+<section class="card" id="f-{{ f.key }}">
+  <h2>{{ f.name }}{% if f.required %}（必填）{% endif %}</h2>
+  <p class="hint">{{ f.help }}{{ f.type == 'image' ? '只有一张，上传新的就替换旧的。' : '' }}上传时自动缩到最长边 1600 像素、转成 WebP，并去掉拍摄地点等信息。</p>
+  {% if entry %}
+  {% if list %}
+  <ul class="photos">
+  {% for p in list %}
+    <li>
+      <img src="{{ url('media', {id: p.id}) }}" alt="" width="160" height="160" loading="lazy">
+      <span class="meta">{{ p.width }}×{{ p.height }}，{{ (p.size / 1024)|round(0, 'ceil') }} KB</span>
+      <span class="buttons">
+        {% if f.type == 'images' %}{{ m.updown('photo.move', {id: entry.id, field: f.id, media: p.id}, loop.first, loop.last, true) }}{% endif %}
+        {{ m.post('photo.delete', {id: entry.id, field: f.id, media: p.id}, '删除', '删除这张图片？', 'small danger') }}
+      </span>
+    </li>
+  {% endfor %}
+  </ul>
+  {% else %}<p>还没有图片。</p>{% endif %}
+  <form method="post" action="{{ url('photo.upload', {id: entry.id, field: f.id}) }}" enctype="multipart/form-data"{% if f.type == 'images' %} data-one-by-one{% endif %} class="upload">
+    {{ csrf_field() }}
+    {% if f.type == 'images' %}
+    <label>上传图片（JPG、PNG、WebP，可以一次选多张）<input type="file" name="photo[]" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    {% else %}
+    <label>{{ list ? '换一张图片' : '上传图片' }}（JPG、PNG、WebP）<input type="file" name="photo[]" accept="image/jpeg,image/png,image/webp" required></label>
+    {% endif %}
+    <button>上传</button>
+    <span class="upload-status" role="status"></span>
+  </form>
+  {% else %}
+  <p>先保存，再上传图片。</p>
+  {% endif %}
+</section>
+{% endfor %}
+
+{% if versions %}
+<section class="card">
+  <details class="versions">
+    <summary>修改历史（{{ versions|length }}）</summary>
+    <p class="hint">每次修改以前的内容自动留一份，保留最近 {{ keep }} 份。点「查看」和现在的内容比较，再决定要不要还原。</p>
+    <table class="list">
+      <thead><tr><th>时间</th><th>账号</th><th>做了什么</th><th><span class="sr-only">操作</span></th></tr></thead>
+      <tbody>{% for v in versions %}<tr><td class="nowrap">{{ v.created_at|date('Y-m-d H:i:s') }}</td><td>{{ v.username ?: '—' }}</td><td>{{ v.reason|tr }}</td><td class="act"><a class="button small" href="{{ url('entry.version', {id: entry.id, version: v.id}) }}">查看</a></td></tr>{% endfor %}</tbody>
+    </table>
+  </details>
+</section>
+{% endif %}
+
+{% if entry and not single %}
+<section class="card danger-zone">
+  <h2>删除{{ model.name }}</h2>
+  <p>删除后，它在每种语言的页面会从网站上删除。内容和图片在回收站里保留 {{ trash_days }} 天，可以还原。</p>
+  {{ m.post('entry.delete', {id: entry.id}, '删除这条内容', '确定删除' ~ model.name ~ ' ' ~ entry.slug ~ '？它会进回收站，保留 ' ~ trash_days ~ ' 天。', 'danger') }}
+</section>
+{% endif %}
+</div>
+{% endif %}
+{% endblock %}

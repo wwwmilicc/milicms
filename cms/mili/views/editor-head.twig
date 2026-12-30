@@ -1,0 +1,18 @@
+{# The rich text editor, in the head of a page that has one (entry.twig, texts.twig), and what it says in the admin's language. #}
+<script type="application/json" id="i18n-editor">{{ {
+  block_formats: '正文=p; 大标题=h2; 小标题=h3; 四级标题=h4; 代码=pre',
+  fonts: '微软雅黑=microsoft yahei,pingfang sc,sans-serif; 宋体=simsun,songti sc,serif; 黑体=simhei,heiti sc,sans-serif; 楷体=kaiti,kaiti sc,serif; 仿宋=fangsong,stfangsong,serif; Arial=arial,helvetica,sans-serif; Georgia=georgia,serif; Times New Roman=times new roman,times,serif; Consolas=consolas,menlo,monospace',
+  photo: '图片', photo_upload: '上传图片（可以选多张）…', photo_pick: '选择已上传的图片', photo_edit: '说明和大小', photo_alt: '图片说明（看不到图片的人和搜索引擎会读到）', photo_width: '宽度（像素，留空就是原来的大小）',
+  photo_size: '大小', photo_full: '原来的大小', photo_left: '图片在左，文字环绕', photo_right: '图片在右，文字环绕', photo_line_left: '单独一行，靠左', photo_line_center: '单独一行，居中', photo_line_right: '单独一行，靠右',
+  photo_foreign: '有 {n} 张别的网站的图片没有贴进来。请先存到电脑里，再用「图片」按钮上传。', picker_more: '更多', picker_close: '关闭', picker_none: '还没有上传过图片。',
+  attach: '附件（PDF、Word、Excel、PowerPoint、ZIP）',
+  video: '插入视频', video_url: '视频网址或嵌入代码', video_help: '支持哔哩哔哩、YouTube、腾讯视频、优酷和 Vimeo。打开视频页面，复制地址栏里的网址，粘贴到这里。', busy_short: '请稍等…',
+  painter: '格式刷（双击可以连续刷，按 Esc 停下）', firstline: '首行缩进两个字',
+  tidy: '一键排版', tidy_do: '开始排版', tidy_help: '对整篇正文起作用。不满意可以按 Ctrl+Z 撤销。',
+  tidy_plain: '去掉文字的颜色、背景色、字体、字号和行距', tidy_empty: '去掉空行', tidy_half: '全角的字母和数字改成半角', tidy_center: '单独一行的图片居中', tidy_indent: '段落首行缩进两个字，去掉段首的空格',
+  more: '插入更多', more_quote: '引用', more_code: '代码块', more_line: '分隔线', more_signs: '特殊符号和表情…', emoji: '表情', more_date: '今天的日期：{date}', more_plain: '粘贴时只要文字',
+  count: '{n} 字', count_photos: '{n} 张图片',
+  site_pages: '或者选网站里的页面', source: 'HTML 源码', source_lines: '整理代码', source_done: '完成', source_left: '编辑器不支持的写法已经去掉：{what}',
+}|json_encode|raw }}</script>
+<script src="assets/tinymce/tinymce.min.js" defer></script>
+<script src="assets/editor.js{{ assets }}" defer></script>

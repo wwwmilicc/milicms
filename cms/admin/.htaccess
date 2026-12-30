@@ -1,0 +1,35 @@
+# The admin's folder. Its name is the admin's address (/admin/): rename the folder to change it; this file goes along.
+# RewriteEngine On: the rules of the root .htaccess, which send every other address to html/, do not apply here, nor do
+# those that refuse hidden files: hence the two below. F stands without L: of [F,L] Kangle does the L alone.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # hidden files (.htaccess, .env), but /.well-known/, which HTTPS certificates are issued through
+  RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+  # the same settings for Windows hosts, of no use here
+  RewriteRule (^|/)web\.config$ - [F,NC]
+  # index.php is the only program here, and only this one: none in assets/ either
+  RewriteRule ^(?!index\.php(/|$)).*\.(php\d*|pht|phtml|phar|phps|cgi|pl|py|sh|asp|aspx|jsp)(\.|/|$) - [F,NC]
+  # /admin/ itself, whatever the host opens a folder with (some know no index.php there)
+  RewriteRule ^$ index.php [L]
+  # what is in assets/ is not listed
+  RewriteRule /$ - [F]
+</IfModule>
+# the same where the host reads no rewrite rules
+<FilesMatch "(?i)(^\.|^web\.config$|\.(php\d*|pht|phtml|phar|phps|cgi|pl|py|sh|asp|aspx|jsp)(\.|$))">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+<Files "index.php">
+  <IfModule mod_authz_core.c>
+    Require all granted
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+  </IfModule>
+</Files>

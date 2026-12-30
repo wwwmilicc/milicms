@@ -1,0 +1,137 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}备份{% endblock %}
+{% block intro %}<p>完整备份是一个 .zip，有全部文字、设置、图片和网站用的模板，不含账号和日志。还原时账号不变。</p>{% endblock %}
+{% block main %}
+{% if zip and is_admin %}
+<h2 class="section">打包网站</h2>
+<p class="hint">打成一个 zip，传到主机的网站根目录，用主机面板的「解压」解开，不用一个个文件上传。打包不会改动这里的网站和设置。</p>
+<div class="cols">
+<section class="card">
+  <h2>整个网站</h2>
+  <p>主机有 PHP 时用。有后台、程序、数据库、模板、图片、网页和伪静态规则，解压就能用，账号和密码跟这里一样。</p>
+  {% if first_password %}<p class="flash warn">有账号还在用初始密码 <code>123456</code>。先改密码再打包，不然谁都能登录主机上的后台。</p>{% endif %}
+  {% if waiting %}<p class="flash warn">有修改还没有生成到网站。先点右上角的「生成全站」再打包，包里的网页才是最新的。</p>{% endif %}
+  <p><a class="button primary" href="{{ url('backup.package', {kind: 'site'}) }}" download>打包整个网站</a></p>
+  <p class="hint">主机上已经有这个网站时，解压会把主机上的留言、访问统计和在主机上改的内容换成这里的。解压后马上在主机上删掉 zip：里面有数据库和全部账号。</p>
+</section>
+<section class="card">
+  <h2>HTML 目录</h2>
+  <p>主机没有 PHP，或者只放网页时用。只有网页和网页用到的样式、脚本、图片，没有后台和数据库。</p>
+  <p>按现在保存的内容临时生成一份全量的网页，打包后自动删掉。这里的 <code>html</code> 文件夹和「HTML 目录」的设置都不变。</p>
+  <p><a class="button primary" href="{{ url('backup.package', {kind: 'html'}) }}" download>打包 HTML 目录</a></p>
+  <p class="hint">主机上没有程序，网页上的留言表单和访问统计在那里不工作。以后改了内容，再打包上传一次。</p>
+</section>
+</div>
+<section class="card" id="ftp">
+  <h2>FTP 上传</h2>
+  <p>打包后直接传到主机，不用另外装 FTP 软件。FTP 不能解压：传完后到主机面板的文件管理里解压。</p>
+  {% if ftp.said %}<p class="flash {{ ftp.said[0] }}" role="{{ ftp.said[0] == 'error' ? 'alert' : 'status' }}">{{ ftp.said[1]|tr }}</p>{% endif %}
+  <div class="ftp-job" data-kinds="{{ {site: '整个网站', html: 'HTML 目录'}|json_encode }}" data-kind="{{ ftp.job.kind ?? '' }}"{% if not ftp.job %} hidden{% endif %}>
+    <p role="status">{% if ftp.job %}{{ ftp.job.kind == 'site' ? '整个网站' : 'HTML 目录' }}还没有传完（{{ ftp.job.host }}），已经传了 {{ (ftp.job.at / 1048576)|round(1) }} MB，共 {{ (ftp.job.size / 1048576)|round(1) }} MB。{% endif %}</p>
+    <progress value="{{ ftp.job.at ?? 0 }}" max="{{ ftp.job.size ?? 1 }}" aria-label="上传进度"></progress>
+    <p class="buttons"><button type="button" class="primary" data-go>继续上传</button><button type="button" data-stop>停止并删掉</button></p>
+  </div>
+  {% if ftp.accounts %}
+  <table class="list ftp">
+    <thead><tr><th>主机</th><th>传到</th><th>连接</th><th>上传</th><th></th></tr></thead>
+    <tbody>
+    {% for s in ftp.accounts %}
+    <tr>
+      <td><b>{{ s.host }}</b>{% if s.port != 21 %}:{{ s.port }}{% endif %}<br><span class="hint">{{ s.user }}</span></td>
+      <td>{% set folder = s.found.folder ?? s.folder %}{% if folder != '' %}<code>{{ folder }}</code>{% else %}{{ s.found ? '登录后的文件夹' : '' }}{% endif %}</td>
+      <td>{% if not s.found %}<span class="bad">没有连上</span>{% elseif s.found.cert == '' %}没有加密{% elseif s.found.clear %}只有登录加密{% else %}全程加密{% endif %}</td>
+      <td>{% if s.found %}<span class="buttons"><button type="button" class="small" data-ftp="{{ s.id }}" data-kind="site">整个网站</button><button type="button" class="small" data-ftp="{{ s.id }}" data-kind="html">HTML 目录</button></span>{% endif %}</td>
+      <td class="act"><span class="buttons"><a class="button small" href="{{ url('backup', {ftp: s.id}) }}#ftp">修改</a>{{ m.post('backup.ftp.delete', {}, '删除', '删除这个 FTP 账号吗？主机上的文件不会动。', 'small danger', '', {id: s.id}) }}</span></td>
+    </tr>
+    {% for z in s.sent|filter(z => z.name != (ftp.job.name ?? '')) %}
+    <tr class="ftp-sent"><td colspan="5">
+      {% if z.done %}<p>{{ z.time|date('m-d H:i') }} {{ z.kind == 'site' ? '整个网站' : 'HTML 目录' }}已经传到 {{ s.host }}：<code>{{ z.name }}</code>（{{ (z.size / 1048576)|round(1) }} MB）。到主机面板的文件管理里解压它，再回来删掉。</p>
+      {% else %}<p>{{ z.time|date('m-d H:i') }} 没有传完：<code>{{ z.name }}</code>。主机上可能有传了一半的文件。</p>{% endif %}
+      {{ m.post('backup.ftp.clean', {}, '删掉主机上的 zip', z.done ? '已经在主机上解压好了吗？删掉的只是这个 zip。' : '', 'small', '', {id: s.id, name: z.name}) }}
+    </td></tr>
+    {% endfor %}
+    {% endfor %}
+    </tbody>
+  </table>
+  {% if ftp.accounts|filter(s => s.found and (s.found.cert == '' or s.found.clear)) %}<p class="hint">没有加密的主机，包里的数据在路上可能被人看到；整个网站的包里有全部账号。主机商有加密的 FTP（FTPS）时，用那个地址和端口。</p>{% endif %}
+  {% endif %}
+  {% if ftp.open %}
+  <form method="post" action="{{ url('backup.ftp') }}#ftp" class="ftp-form" data-busy="正在试传一个小文件…">
+    {{ csrf_field() }}<input type="hidden" name="id" value="{{ ftp.edit }}">
+    <h3>{{ ftp.edit ? '修改 FTP 账号' : '添加 FTP 账号' }}</h3>
+    <div class="grid">
+      <label>FTP 地址 <input name="host" value="{{ ftp.form.host }}" placeholder="ftp.example.com" maxlength="300" autocomplete="off" spellcheck="false" required>
+        <small>主机商给的域名或 IP。</small>{{ m.error(ftp.errors, 'host') }}</label>
+      <label>端口 <input type="number" name="port" value="{{ ftp.form.port }}" min="1" max="65535" placeholder="21">
+        <small>一般是 21。不支持 SFTP（22）。</small>{{ m.error(ftp.errors, 'port') }}</label>
+      <label>账号 <input name="user" value="{{ ftp.form.user }}" maxlength="200" autocomplete="off" spellcheck="false" required>{{ m.error(ftp.errors, 'user') }}</label>
+      <label>密码 <input type="password" name="password" maxlength="500" autocomplete="new-password" placeholder="{{ ftp.edit ? '已经保存，不改就空着' : '' }}"{% if not ftp.edit %} required{% endif %}>
+        <small>加密保存，打包和备份都不带走。</small>{{ m.error(ftp.errors, 'password') }}</label>
+      <label>网站文件夹 <input name="folder" value="{{ ftp.form.folder }}" placeholder="自动找" maxlength="200" autocomplete="off" spellcheck="false">
+        <small>空着就自动找（wwwroot、public_html、htdocs 等）。</small>{{ m.error(ftp.errors, 'folder') }}</label>
+      <label>加密 <select name="secure">{% for k, label in ftp.secure %}<option value="{{ k }}"{% if ftp.form.secure == k %} selected{% endif %}>{{ label|tr }}</option>{% endfor %}</select>
+        <small>连不上时才需要改。</small>{{ m.error(ftp.errors, 'secure') }}</label>
+    </div>
+    <p class="actions"><button class="primary">保存并测试连接</button>{% if ftp.accounts %}<a class="button" href="{{ url('backup') }}#ftp">取消</a>{% endif %}</p>
+  </form>
+  {% elseif not ftp.full %}<p><a class="button" href="{{ url('backup', {ftp: 'new'}) }}#ftp">添加 FTP 账号</a></p>{% endif %}
+</section>
+<h2 class="section">备份和还原</h2>
+{% endif %}
+{% set confirm = '用这个备份替换网站现在的全部内容吗？还原前会自动备份现在的内容。' %}
+<div class="cols">
+<section class="card">
+  <h2>下载完整备份</h2>
+  <p>现在有 {{ photos }} 张图片（{{ (photo_bytes / 1048576)|round(1) }} MB），模板在 <code>template/{{ theme }}</code>。建议每月下载一份，存在自己电脑上。</p>
+  {% if zip %}<p><a class="button primary" href="{{ url('backup.zip') }}" download>下载完整备份</a></p>
+  {% else %}<p class="flash error">服务器的 PHP 没有 zip 扩展，不能在这里备份和还原。请用 FTP 下载 <code>mili/data/</code> 和 <code>template/</code>。</p>{% endif %}
+</section>
+{% if zip %}
+<section class="card">
+  <h2>从备份还原</h2>
+  <p>选择以前下载的完整备份（.zip）。备份有问题时什么都不改。备份里的模板替换这里同名的模板，只有管理员能还原模板。</p>
+  <form method="post" action="{{ url('backup') }}" enctype="multipart/form-data" data-confirm="{{ confirm }}" data-busy="正在还原…">
+    {{ csrf_field() }}
+    <label>备份文件 <input type="file" name="backup" accept=".zip,application/zip" required></label>
+    <p><button class="primary">上传并还原</button></p>
+  </form>
+  <p class="hint">这台服务器最大能上传 {{ upload_limit ? (upload_limit / 1048576)|round(1) ~ ' MB' : '不限大小' }}。备份包更大时，用 FTP 把它放进 <code>mili/data/backups/</code>，刷新本页，在下面的列表里点「还原」。</p>
+</section>
+{% endif %}
+</div>
+{% if zip %}
+<section class="card">
+  <h2>服务器上的完整备份</h2>
+  {% if zips %}
+  <table class="list">
+    <thead><tr><th>文件</th><th>时间</th><th>大小</th><th></th></tr></thead>
+    <tbody>
+    {% for z in zips %}
+    <tr>
+      <td><code>{{ z.name }}</code></td>
+      <td>{{ z.time|date('Y-m-d H:i') }}</td>
+      <td>{{ (z.size / 1048576)|round(1) }} MB</td>
+      <td class="act"><span class="buttons"><a class="button small" href="{{ url('backup.file', {name: z.name}) }}" download>下载</a>{{ m.post('backup', {name: z.name}, '还原', confirm, 'small') }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ m.pager(zpager, 'backup', pager.page > 1 ? {page: pager.page} : {}) }}
+  {% else %}<p>还没有。每次还原前自动另存的备份（<code>before-restore-</code> 开头，保留最近 3 份），和用 FTP 放进 <code>mili/data/backups/</code> 的备份，会列在这里。</p>{% endif %}
+</section>
+{% endif %}
+<section class="card">
+  <h2>数据库自动备份</h2>
+  <p>每次生成网站前自动备份数据库（不含图片，压缩保存），保留最近 30 份，另外最近 30 天每天最后的一份也留着。</p>
+  {% if backups %}
+  <table class="list">
+    <thead><tr><th>文件</th><th>大小</th><th></th></tr></thead>
+    <tbody>
+  {% for b in backups %}<tr><td><code>{{ b.name }}</code></td><td>{{ (b.size / 1024)|round(0, 'ceil') }} KB</td><td class="act">{% if is_admin %}<a class="button small" href="{{ url('backup.file', {name: b.name}) }}" download>下载</a>{% endif %}</td></tr>{% endfor %}
+  </tbody></table>
+  {% if not is_admin %}<p class="hint">只有管理员能下载：里面有全部账号。</p>{% endif %}
+  {{ m.pager(pager, 'backup', zpager.page > 1 ? {zpage: zpager.page} : {}) }}
+  {% else %}<p>还没有自动备份。</p>{% endif %}
+</section>
+{% endblock %}

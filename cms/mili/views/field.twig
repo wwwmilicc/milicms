@@ -1,0 +1,93 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}{{ field ? '修改字段 ' ~ field.name : '新增字段' }}{% endblock %}
+{% block crumbs %}<a href="{{ url('models') }}">模型</a> › <a href="{{ url('model', {id: model.id}) }}">{{ model.name }}</a> ›{% endblock %}
+{% block heading %}{{ field ? '修改字段' : '新增字段' }}{% if field %} <code>{{ field.key }}</code>{% endif %}{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。</p>{% endif %}
+{% set fixed = locks.title or locks.theme %}
+{% if locks.title %}<p class="hint">每个模型都有标题：单行文本，每种语言分别填写，必填。名称可以改。</p>
+{% elseif locks.theme %}<p class="hint">网站模板用代号 {{ field.key }} 找这个字段，所以代号、类型和语言设置不能改，也不能删除。</p>
+{% elseif locks.filled %}<p class="hint">已经有内容填了这一项，类型和语言设置不能再改。要换类型，可以新增一个字段。</p>{% endif %}
+
+<form method="post" action="{{ url('field', field ? {id: field.id} : {model: model.id}) }}" class="card">
+  {{ csrf_field() }}
+  <section class="part">
+    <header><h2>基本信息</h2></header>
+    <div>
+    <div class="grid">
+    <label>名称
+      <input name="name" value="{{ form.name }}" required maxlength="20" placeholder="发布日期">
+      <small>后台编辑页上显示。</small>
+      {{ m.error(errors, 'name') }}
+    </label>
+    <label>代号
+      <input name="key" value="{{ form.key }}" required pattern="[a-z][a-z0-9_]*" maxlength="32" placeholder="lead_time"{% if fixed %} readonly{% endif %}>
+      <small>模板用代号找字段：小写字母开头，只用小写字母、数字和 _。</small>
+      {{ m.error(errors, 'key') }}
+    </label>
+    <label>类型
+      <select name="type"{% if fixed or locks.filled %} disabled{% endif %}>
+        {% for k, label in types %}<option value="{{ k }}"{% if k == form.type %} selected{% endif %}>{{ label|tr }}</option>{% endfor %}
+      </select>
+      <small>单选、开关和图片所有语言都一样；图文每种语言分别写。</small>
+      {{ m.error(errors, 'type') }}
+    </label>
+    <label>各种语言
+      <select name="lang_mode"{% if fixed or locks.filled %} disabled{% endif %}>
+        {% for k, label in modes %}<option value="{{ k }}"{% if k == form.lang_mode %} selected{% endif %}>{{ label|tr }}</option>{% endfor %}
+      </select>
+      <small>所有语言都一样的（例如型号）选“所有语言用同一个”，要翻译的选“每种语言分别填写”。</small>
+      {{ m.error(errors, 'lang_mode') }}
+    </label>
+  </div>
+  <label class="check"><input type="checkbox" name="required" value="1"{% if form.required %} checked{% endif %}{% if locks.title %} disabled{% endif %}> 必填：发布的内容没填这一项，网站就不会更新</label>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>填写和分组</h2></header>
+    <div>
+  <div class="grid">
+    <label>填写说明
+      <input name="help" value="{{ form.help }}" maxlength="200">
+      <small>编辑页上显示在这一项下面，提示怎么填。</small>
+      {{ m.error(errors, 'help') }}
+    </label>
+    <label>分组
+      <input name="grp" value="{{ form.grp }}" maxlength="32" pattern="[a-z][a-z0-9_]*" placeholder="specs">
+      <small>模板可以按分组列出字段，例如产品的规格参数是 specs。不用就留空。</small>
+      {{ m.error(errors, 'grp') }}
+    </label>
+  </div>
+  <label>选项（每行一个）
+    <textarea name="choices" rows="4">{{ form.choices }}</textarea>
+    <small>类型是单选时才用。网站上直接显示选中的文字，所有语言一样。</small>
+    {{ m.error(errors, 'choices') }}
+  </label>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>网站上显示的名称</h2>
+      <p class="hint">通用模板的表格每行前面显示这个名称，所以单行文本、数字、日期、链接和单选每种语言都要填。</p></header>
+    <div>
+    <div class="grid">
+      {% for l in languages %}
+      <label>{{ m.lang(l) }}
+        <input name="label[{{ l.code }}]" value="{{ form.label[l.code] ?? '' }}" maxlength="100">
+        {{ m.error(errors, 'label.' ~ l.code) }}
+      </label>
+      {% endfor %}
+    </div>
+    </div>
+  </section>
+  <p class="actions"><button class="primary">保存</button></p>
+</form>
+
+{% if field and not fixed %}
+<section class="card danger-zone">
+  <h2>删除字段</h2>
+  <p>删除后，所有内容里这一项填的值{{ field.type in ['image', 'images'] ? '和图片' : '' }}都会一起删除。</p>
+  {{ m.post('field.delete', {id: field.id}, '删除这个字段', '确定删除字段 ' ~ field.name ~ '？所有内容里这一项的值都会删除。', 'danger') }}
+</section>
+{% endif %}
+{% endblock %}

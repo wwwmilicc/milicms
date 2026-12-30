@@ -1,0 +1,188 @@
+{# 开发手册: the guide to the template tags, on a page of its own (opened in a new tab from the icon at the top right).
+   The reference comes from help.php in the admin's language; the lists below it are this site's own names. Every
+   code has a copy button; the search box (admin.js) hides what does not match. Without script all of it shows. The
+   same as Markdown, for an AI to read: ?r=help&format=md (page_help). #}
+{% import 'macros.twig' as m %}
+<!doctype html>
+<html lang="{{ ui_lang == 'en' ? 'en' : 'zh-CN' }}" data-theme="{{ ui_theme }}" data-accent="{{ ui_accent }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>开发手册 · MILICMS</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="assets/admin.css{{ assets }}">
+<script type="application/json" id="i18n">{{ {copied: '已复制', copy_failed: '没能复制，请自己选中再复制。', found: '找到 {n} 项', none: '没有找到'}|json_encode|raw }}</script>
+<script src="assets/admin.js{{ assets }}" defer></script>
+</head>
+<body class="help-page">
+<header class="help-top">
+  <a class="help-brand" href="{{ url('home') }}" title="回到后台"><span class="mark">MILICMS</span><span class="sub">开发手册</span></a>
+  <div class="help-search" data-help-search hidden>
+    {{ m.icon('search') }}
+    <input type="search" placeholder="查找标签或名字，比如 list、scode、轮播" aria-label="查找开发手册" autocomplete="off" spellcheck="false">
+    <output class="help-count" aria-live="polite"></output>
+  </div>
+</header>
+<div class="help-body">
+  <nav class="help-toc" aria-label="目录">
+    <ul><li><a href="#about">关于 MILICMS</a></li></ul>
+    <p>写法参考</p>
+    <ul>{% for s in sections %}<li><a href="#{{ s.id }}">{{ s.title }}</a></li>{% endfor %}</ul>
+    <p>本站的名字</p>
+    <ul>
+      <li><a href="#site-labels">标签</a></li>
+      <li><a href="#site-settings">网站设置</a></li>
+      <li><a href="#site-columns">栏目</a></li>
+      <li><a href="#site-models">模型和字段</a></li>
+      <li><a href="#site-extend">轮播、友情链接和表单</a></li>
+      <li><a href="#sandbox">Twig 允许的写法</a></li>
+    </ul>
+    <p><a href="{{ url('help', {format: 'md'}) }}" target="_blank" rel="noopener">Markdown 版，给 AI 读</a></p>
+  </nav>
+  <main class="help-main">
+    <div class="help-hero">
+      <aside class="help-thanks" aria-labelledby="thanks">
+        <picture><source srcset="assets/millie-still.svg" media="(prefers-reduced-motion: reduce)"><img class="help-thanks-mili" src="assets/millie.svg" alt="米莉" width="120" height="120"></picture>
+        <div>
+          <h2 id="thanks">打赏 MILICMS，给米莉买狗粮</h2>
+          <p>MILICMS 免费开源。如果它帮到了你，欢迎微信扫码打赏，支持作者给米莉买狗粮。</p>
+          <p class="help-thanks-note">打赏全凭心意，多少都是支持。谢谢你！</p>
+        </div>
+        <img class="help-thanks-qr" src="assets/mili-wx.png" alt="微信支付打赏二维码" width="200" height="272">
+      </aside>
+      <h1>开发手册</h1>
+      <p>网站的每一页，都是模板用 cms 标签把后台的内容套出来的。代码旁边的按钮可以复制；左边目录下面的 Markdown 版方便整份交给 AI。</p>
+    </div>
+    <section class="help-section" id="about">
+      <h2>关于 MILICMS</h2>
+      {% for p in about %}<p class="help-intro">{{ p|raw }}</p>{% endfor %}
+    </section>
+    <p class="help-empty empty-note" hidden>没有找到。换个词试试，比如功能的中文名或英文名。</p>
+
+    {% for s in sections %}
+    <section class="help-section" id="{{ s.id }}">
+      <h2>{{ s.title }}</h2>
+      {% if s.intro %}<p class="help-intro">{{ s.intro|raw }}</p>{% endif %}
+      {% for i in s.items %}
+      <article class="help-item" data-search="{{ (i.name ~ ' ' ~ i.code ~ ' ' ~ i.search ~ ' ' ~ i.text|striptags)|lower }}">
+        <h3><span>{{ i.name }}</span>{% if i.code %} <code>{{ i.code }}</code>{% endif %}</h3>
+        <p>{{ i.text|raw }}</p>
+        {% if i.example %}<div class="help-code"><pre><code>{{ i.example }}</code></pre><button type="button" class="copy" data-copy title="复制代码">{{ m.icon('copy') }}<span class="sr-only">复制</span></button></div>{% endif %}
+      </article>
+      {% endfor %}
+    </section>
+    {% endfor %}
+
+    <section class="help-section" id="site-labels">
+      <h2>本站的标签</h2>
+      <p class="help-intro">在「扩展 › 标签」里编辑的文字和图片。说明和现在的值来自后台。</p>
+      {% if labels %}
+      <div class="help-table"><table class="list">
+        <thead><tr><th>代码</th><th>类型</th><th>说明或现在的值</th></tr></thead>
+        <tbody>
+        {% for l in labels %}
+        <tr class="help-item" data-search="{{ (l.code ~ ' ' ~ l.description ~ ' ' ~ l.value|striptags|slice(0, 200) ~ ' ' ~ (label_types[l.type] ?? l.type))|lower }}">
+          <td><span class="help-copy"><code>{{ l.code }}</code><button type="button" class="copy small" data-copy title="复制代码">{{ m.icon('copy') }}<span class="sr-only">复制</span></button></span></td>
+          <td class="nowrap">{{ (label_types[l.type] ?? l.type)|tr }}</td>
+          <td>{{ l.description ?: l.value|striptags|slice(0, 60) ~ (l.value|striptags|length > 60 ? '…') }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="empty-note">还没有标签。</p>{% endif %}
+    </section>
+
+    <section class="help-section" id="site-settings">
+      <h2>本站的网站设置</h2>
+      <p class="help-intro">{{ '「网站 › 站点」里填的内容，用 %s 取出，按这一页的语言。'|format('<code>{site:…}</code>')|raw }}</p>
+      <div class="help-table"><table class="list">
+        <thead><tr><th>代码</th><th>现在的值</th></tr></thead>
+        <tbody>
+        {% for s in settings %}
+        <tr class="help-item" data-search="{{ (s.key ~ ' ' ~ s.value|slice(0, 200))|lower }}">
+          <td><span class="help-copy"><code>{{ s.code }}</code><button type="button" class="copy small" data-copy title="复制代码">{{ m.icon('copy') }}<span class="sr-only">复制</span></button></span></td>
+          <td class="help-value">{{ s.value|slice(0, 80) }}{{ s.value|length > 80 ? '…' }}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="help-section" id="site-columns">
+      <h2>本站的栏目</h2>
+      <p class="help-intro">{{ '列表标签用网址名指定栏目，例如 %s、%s、%s。'|format('<code>{sort 网址名}</code>', '<code>{list 网址名}</code>', '<code>{nav 网址名}</code>')|raw }}</p>
+      {% if columns %}
+      <div class="help-table"><table class="list">
+        <thead><tr><th>代码</th><th>名称</th><th>模型</th><th>页面模板</th></tr></thead>
+        <tbody>
+        {% for c in columns %}
+        <tr class="help-item" data-search="{{ (c.slug ~ ' ' ~ c.name ~ ' ' ~ c.model)|lower }}">
+          <td><span class="help-copy"><code>{{ c.slug }}</code><button type="button" class="copy small" data-copy title="复制代码">{{ m.icon('copy') }}<span class="sr-only">复制</span></button></span></td>
+          <td>{{ c.name }}</td>
+          <td><code>{{ c.model }}</code></td>
+          <td class="nowrap">{% if c.is_page %}pages/{{ c.list_template }}.twig{% if c.kind == 'list' %}<br>pages/{{ c.item_template }}.twig{% endif %}{% else %}<span class="mute">没有自己的页面</span>{% endif %}</td>
+        </tr>
+        {% endfor %}
+        </tbody>
+      </table></div>
+      {% else %}<p class="empty-note">还没有栏目。</p>{% endif %}
+    </section>
+
+    <section class="help-section" id="site-models">
+      <h2>本站的模型和字段</h2>
+      <p class="help-intro">{{ '内容页和单页里用 %s 取字段的值，列表里用 %s；%s 取这个模型所有栏目的内容。'|format('<code>{content:代号}</code>', '<code>[代号]</code>', '<code>{list model=…}</code>')|raw }}</p>
+      {% for mo in models %}
+      <div class="help-model">
+        <h3>{{ mo.name }} <code>model={{ mo.key }}</code> <span class="mute">{{ model_kinds[mo.kind]|tr }}</span></h3>
+        <div class="help-table"><table class="list">
+          <thead><tr><th>代码</th><th>字段</th><th>类型</th><th>分组</th></tr></thead>
+          <tbody>
+          {% for f in mo.fields %}
+          <tr class="help-item" data-search="{{ (mo.key ~ ' ' ~ mo.name ~ ' ' ~ f.field ~ ' ' ~ f.field_name ~ ' ' ~ f.type ~ ' ' ~ f.grp ~ ' ' ~ (field_types[f.type] ?? ''))|lower }}">
+            <td><span class="help-copy"><code>{{ f.code }}</code><button type="button" class="copy small" data-copy title="复制代码">{{ m.icon('copy') }}<span class="sr-only">复制</span></button></span></td>
+            <td>{{ f.field_name }}</td>
+            <td class="nowrap">{{ (field_types[f.type] ?? f.type)|tr }}<br><span class="mute">{{ (lang_modes[f.lang_mode] ?? '')|tr }}</span></td>
+            <td>{% if f.grp %}<code>{{ f.grp }}</code>{% endif %}</td>
+          </tr>
+          {% endfor %}
+          </tbody>
+        </table></div>
+      </div>
+      {% endfor %}
+    </section>
+
+    <section class="help-section" id="site-extend">
+      <h2>本站的轮播、友情链接和表单</h2>
+      <p class="help-intro">{{ '在「网站 › 扩展」里设置。一个分组没有内容时，%s 和 %s 是空列表。'|format('<code>{slide …}</code>', '<code>{link …}</code>')|raw }}</p>
+      <div class="help-table"><table class="list">
+        <thead><tr><th>代码</th><th>是什么</th></tr></thead>
+        <tbody>
+        {% for g in slide_groups %}
+        <tr class="help-item" data-search="{{ ('slide ' ~ g.grp ~ ' 轮播 幻灯片')|lower }}"><td><span class="help-copy"><code>{slide {{ g.grp }}}</code><button type="button" class="copy small" data-copy title="复制代码">{{ m.icon('copy') }}<span class="sr-only">复制</span></button></span></td><td>轮播图片，{{ g.n }} 张</td></tr>
+        {% endfor %}
+        {% for g in link_groups %}
+        <tr class="help-item" data-search="{{ ('link ' ~ g.grp ~ ' 友情链接')|lower }}"><td><span class="help-copy"><code>{link {{ g.grp }}}</code><button type="button" class="copy small" data-copy title="复制代码">{{ m.icon('copy') }}<span class="sr-only">复制</span></button></span></td><td>友情链接，{{ g.n }} 个</td></tr>
+        {% endfor %}
+        {% for f in forms %}
+        <tr class="help-item" data-search="{{ ('form ' ~ f.code ~ ' ' ~ f.name ~ ' 表单')|lower }}"><td><span class="help-copy"><code>{form {{ f.code }}}</code><button type="button" class="copy small" data-copy title="复制代码">{{ m.icon('copy') }}<span class="sr-only">复制</span></button></span></td><td>自定义表单：{{ f.name }}</td></tr>
+        {% endfor %}
+        {% if not slide_groups and not link_groups and not forms %}<tr><td colspan="2" class="mute">还没有轮播图片、友情链接和表单。</td></tr>{% endif %}
+        </tbody>
+      </table></div>
+    </section>
+
+    <section class="help-section" id="sandbox">
+      <h2>Twig 允许的写法</h2>
+      <p class="help-intro">模板在沙箱里运行，只能用下面这些 Twig 标签、过滤器和测试，以及「Twig：函数」一节的函数。</p>
+      <dl class="help-list">
+        <div class="help-item" data-search="tags 标签 {{ sandbox.tags|join(' ') }}"><dt>标签</dt><dd>{% for t in sandbox.tags %}<code>{{ t }}</code> {% endfor %}</dd></div>
+        <div class="help-item" data-search="filters 过滤器 {{ sandbox.filters|join(' ') }}"><dt>过滤器</dt><dd>{% for t in sandbox.filters %}<code>{{ t }}</code> {% endfor %}</dd></div>
+        <div class="help-item" data-search="tests 测试 {{ sandbox.tests|join(' ') }}"><dt>测试</dt><dd>{% for t in sandbox.tests %}<code>{{ t }}</code> {% endfor %}</dd></div>
+      </dl>
+    </section>
+    <p class="credit"><span class="credit-mili"><img src="assets/millie-still.svg" alt="" width="20" height="20"><span>MILICMS</span></span> · <a href="http://www.mili.cc" target="_blank" rel="noopener">www.mili.cc</a> · <span>版权归 cxyx@qq.com 所有</span><br><span>有问题请联系 cxyx@qq.com</span></p>
+  </main>
+</div>
+</body>
+</html>

@@ -1,0 +1,40 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}轮播图片{% endblock %}
+{% block heading %}扩展{% endblock %}
+{% block actions %}<a class="button primary" href="{{ url('slide') }}">{{ m.icon('plus') }}新建轮播</a>{% endblock %}
+{% block tabs %}{{ m.extend_tabs('slides', allowed) }}{% endblock %}
+{% block intro %}<p>一个轮播是一组轮流显示的图片，模板按代号取出，首页大图一般用 <code>home</code>；模板里写 <code>{% verbatim %}slides('代号'){% endverbatim %}</code>。</p>{% endblock %}
+{% block main %}
+{# A card for each slideshow: its photos in the order the site shows them, and more added at its foot. #}
+{% for grp, list in shows %}
+<section class="card" id="g-{{ grp }}">
+  <div class="row">
+    <h2>轮播 <code>{{ grp }}</code> <span class="hint">{{ list|length }} 张图片</span></h2>
+    {{ m.post('slides.delete', {grp: grp, page: pager.page}, '删除轮播', '删除轮播 ' ~ grp ~ ' 和它的 ' ~ list|length ~ ' 张图片？', 'small danger') }}
+  </div>
+  <ol class="photos">
+  {% for s in list %}
+    <li>
+      <img src="{{ url('media', {id: s.media_id}) }}" alt="" width="160" height="160" loading="lazy">
+      {% if s.title or s.link %}<span class="meta">{{ s.title }}{% if s.title and s.link %}<br>{% endif %}{{ s.link }}</span>{% endif %}
+      <span class="buttons">
+        {{ m.updown('slide.move', {id: s.id, page: pager.page}, loop.first, loop.last, true) }}
+        <a class="button small" href="{{ url('slide', {id: s.id}) }}">修改</a>
+        {{ m.post('slide.delete', {id: s.id, page: pager.page}, '删除', '删除这张图片？', 'small danger') }}
+      </span>
+    </li>
+  {% endfor %}
+  </ol>
+  <form method="post" action="{{ url('slide.upload', {grp: grp, page: pager.page}) }}" enctype="multipart/form-data" data-one-by-one class="upload">
+    {{ csrf_field() }}
+    <label>上传图片（JPG、PNG、WebP，可以一次选多张）<input type="file" name="image[]" accept="image/jpeg,image/png,image/webp" multiple required></label>
+    <button>上传</button>
+    <span class="upload-status" role="status"></span>
+  </form>
+</section>
+{% else %}
+<section class="card"><p class="empty-note">还没有轮播。点右上角的「新建轮播」，填好代号，选几张图片。</p></section>
+{% endfor %}
+{% if shows %}{{ m.pager(pager, 'slides') }}{% endif %}
+{% endblock %}

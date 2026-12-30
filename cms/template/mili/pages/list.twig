@@ -1,0 +1,32 @@
+{# 通用列表页，哪种模型都能用：这个栏目（连同下级栏目）的内容，图片、标题、日期和摘要，没填的自动不输出。num= 和 order=
+   是默认值，后台在模型或栏目里设了「每页条数」「列表排序」就用后台的。 #}
+{include header}
+<section class="page-head">
+<div class="wrap narrow">
+{include breadcrumb}
+<h1>{sort:name}</h1>
+<p class="lead">{sort:intro}</p>
+{include sections}
+{include millie pose=happy}
+</div>
+</section>
+<div class="wrap page-body narrow">
+<ul class="entries">
+{list order=date num=12 page}
+<li>
+<a href="[link]">
+<img src="[cover]" alt="" {lazy}>
+<span class="entry-text">
+<strong>[title]</strong>
+<time datetime="[date]">[date]</time>
+<span>[summary]</span>
+</span>
+</a>
+</li>
+{else}
+<li class="soon">{label:common.soon}</li>
+{/list}
+</ul>
+{include pagebar}
+</div>
+{include footer}

@@ -1,0 +1,26 @@
+{# Sent through FormSubmit. Option values stay in the default language (English) so every inquiry e-mail reads the same;
+   data-slug serves the ?product= preselection (site.js). #}
+<form id="inquiry" class="inquiry-form" method="POST" action="https://formsubmit.co/{site:formsubmitId}" data-endpoint="https://formsubmit.co/ajax/{site:formsubmitId}" data-msg-success="{label:form.success}" data-msg-error="{label:form.error}" data-mailto="mailto:{site:email}">
+<input type="hidden" name="_subject" value="New inquiry from MAISOM website ({lang:code|upper})">
+<input type="hidden" name="_template" value="table">
+<input name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+<p class="form-legend"><span class="req" aria-hidden="true">*</span> {label:form.required}</p>
+<div class="form-grid">
+<div class="field"><label for="f-name">{label:form.name} <span class="req" aria-hidden="true">*</span></label><input id="f-name" name="name" type="text" autocomplete="name" required></div>
+<div class="field"><label for="f-email">{label:form.email} <span class="req" aria-hidden="true">*</span></label><input id="f-email" name="email" type="email" autocomplete="email" required></div>
+<div class="field"><label for="f-company">{label:form.company}</label><input id="f-company" name="company" type="text" autocomplete="organization"></div>
+<div class="field"><label for="f-country">{label:form.country}</label><input id="f-country" name="country" type="text" autocomplete="country-name"></div>
+<div class="field"><label for="f-phone">{label:form.phone}</label><input id="f-phone" name="phone" type="tel" autocomplete="tel"></div>
+<div class="field"><label for="f-product">{label:form.product}</label><select id="f-product" name="product">
+<option value="">{label:form.productPlaceholder}</option>
+{sort parent=products as=cat}
+<optgroup label="[cat:name]">{sort parent=[cat:scode] as=sub}<option value="[sub:name lang=default]" data-slug="[sub:scode]">[sub:name]</option>{/sort}</optgroup>
+{/sort}
+<option value="Other" data-slug="other">{label:form.productOther}</option>
+</select></div>
+<div class="field field-full"><label for="f-message">{label:form.message} <span class="req" aria-hidden="true">*</span></label><textarea id="f-message" name="message" rows="5" required></textarea></div>
+</div>
+<p class="form-note">{label:form.privacy}</p>
+<button class="btn btn-gold" type="submit" data-sending="{label:form.sending}">{label:form.submit}</button>
+<p class="form-status" role="status" aria-live="polite" data-status hidden></p>
+</form>

@@ -1,0 +1,26 @@
+{# A 自定义表单 of the admin (扩展): {include custom-form code=feedback}, where feedback is the form's code
+   ({page:code} here). Once 扩展 › 表单留言 has a 接收地址 ({site:formUrl}), the form is sent there: the admin keeps
+   what comes and mails it once a day. Without one it goes through FormSubmit as the inquiry form does: its e-mails
+   carry the form's name as their subject, and a field of the type 邮箱 named email is the address to reply to. #}
+<form id="form-{page:code}" class="inquiry-form" method="POST" {if({site:formUrl})}action="{site:formUrl}" data-endpoint="{site:formUrl}"{else}action="https://formsubmit.co/{site:formsubmitId}" data-endpoint="https://formsubmit.co/ajax/{site:formsubmitId}"{/if} data-msg-success="{label:form.success}" data-msg-error="{label:form.error}" data-mailto="mailto:{site:email}">
+{if({site:formUrl})}
+<input type="hidden" name="_form" value="{page:code}">
+<input type="hidden" name="_lang" value="{lang:code}">
+<input type="hidden" name="_page" value="{lang:url}">
+{else}
+{form code={page:code} num=1}
+<input type="hidden" name="_subject" value="[form:formname] ({lang:code|upper})">
+{/form}
+<input type="hidden" name="_template" value="table">
+{/if}
+<input name="_honey" class="hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+{form code={page:code} required=1 num=1}<p class="form-legend"><span class="req" aria-hidden="true">*</span> {label:form.required}</p>{/form}
+<div class="form-grid">
+{form code={page:code}}
+<div class="field{if([form:type]=='textarea')} field-full{/if}"><label for="form-{page:code}-[form:key]">[form:label]{if([form:required])} <span class="req" aria-hidden="true">*</span>{/if}</label>{if([form:type]=='textarea')}<textarea id="form-{page:code}-[form:key]" name="[form:key]" rows="5"{if([form:required])} required{/if}></textarea>{else}<input id="form-{page:code}-[form:key]" name="[form:key]" type="[form:type]"{if([form:type]=='email'||[form:type]=='tel')} autocomplete="[form:type]"{/if}{if([form:required])} required{/if}>{/if}</div>
+{/form}
+</div>
+<p class="form-note">{label:form.privacy}</p>
+<button class="btn btn-gold" type="submit" data-sending="{label:form.sending}">{label:form.submit}</button>
+<p class="form-status" role="status" aria-live="polite" data-status hidden></p>
+</form>

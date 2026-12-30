@@ -1,0 +1,26 @@
+<?php
+// English for what mili/views says about HTTPS (site-info.twig, home.twig). See views.php.
+return [
+    '后台正在通过网络用 HTTP 访问，密码和登录状态都是明文传输。请在主机面板申请证书，生效以后网站和后台会自动切换到 HTTPS（' => 'The admin is being reached over the network with HTTP: passwords and sign-in sessions travel as plain text. Request a certificate in the panel of the host; once it works, the site and the admin go over to HTTPS by themselves (see',
+    '里能看到）。' => ').',
+    '网址用 https:// 开头，浏览器才不提示「不安全」。证书在主机面板里申请，多数主机有免费的，通常叫「SSL 证书」。' => 'Only an address that starts with https:// is not marked “Not secure” by the browser. The certificate is requested in the panel of the host, mostly for free and usually called “SSL certificate”.',
+    '网站在用 HTTPS，用 http 打开的网址自动跳转到 https。' => 'The site uses HTTPS, and http leads to https by itself.',
+    '还差一步' => 'One step left',
+    '证书已经生效，正式网址也改好了。点「生成全站」以后，用 http 打开的网址自动跳转到 https。' => 'The certificate works and the site address is changed. Once you click “Build site”, http leads to https by itself.',
+    '网站在用 HTTPS。这台主机没有告诉程序访客用的是 http 还是 https，所以不能在这里自动跳转：请在主机面板或 CDN 里打开「强制 HTTPS」。' => 'The site uses HTTPS. This host does not tell the program whether a visitor uses http or https, so the redirect cannot be made here: switch on “Force HTTPS” in the panel of the host or the CDN.',
+    '证书失效' => 'Certificate failed',
+    '用' => 'With',
+    '打不开网站了，已经暂停自动跳转。请到主机面板续期或重新申请证书，好了以后自动恢复。' => 'the site no longer opens, so the redirect is paused. Renew the certificate in the panel of the host; the redirect comes back by itself then.',
+    '可以切换' => 'Ready to switch',
+    '你的浏览器能用' => 'Your browser opens the site with',
+    '打开网站。请先在新窗口里打开它，浏览器没有提示「不安全」，再点「切换到 HTTPS」。' => '. Open it in a new window first; if the browser does not say “Not secure”, click “Switch to HTTPS”.',
+    '还没有证书' => 'No certificate yet',
+    '在主机面板申请证书并部署到这个域名，生效以后这里会自动发现，把网站切换到 HTTPS，一小时检查一次。' => 'Request a certificate for this domain in the panel of the host and deploy it. Once it works, it is found here and the site goes over to HTTPS; this is checked every hour.',
+    '在自己电脑上不用管。上传到主机、在主机面板申请证书以后，会自动发现证书，把网站切换到 HTTPS。' => 'Nothing to do on your own computer. Once the site is on a host and you requested a certificate in its panel, the certificate is found and the site goes over to HTTPS.',
+    '先在下面填好正式网址，再用这个网址打开主机上的后台，才能检查。' => 'To check, first fill in the site address below, then open the admin on the host with that address.',
+    '切换到 HTTPS' => 'Switch to HTTPS',
+    '自动（默认）' => 'Automatic (default)',
+    '发现证书生效，就把正式网址改成 https:// 开头，并让 http 的网址自动跳转过去。证书失效时暂停跳转。' => 'Once the certificate works, the site address becomes https:// and http leads there. The redirect pauses while the certificate does not work.',
+    '不检查，也不跳转。改了以后先保存，再点「生成全站」。' => 'No checks and no redirect. After changing this, save, then click “Build site”.',
+    '用于规范网址、结构化数据、分享图片和 sitemap.xml。' => 'For canonical URLs, structured data, share images and sitemap.xml.',
+];

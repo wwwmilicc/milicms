@@ -1,0 +1,33 @@
+# Apache (Linux virtual hosts). Older servers do not know these file types, and some send GBK by default:
+# then photos and fonts may not load and Chinese text is garbled.
+# If the site answers with error 500 after this file is uploaded, the host does not allow these settings: delete it.
+AddDefaultCharset UTF-8
+AddCharset UTF-8 .css .js .xml
+AddType image/webp .webp
+AddType font/woff2 .woff2
+
+# The site is only static files. No program file here may run or be downloaded, even one put here by mistake; nor one
+# named like x.php.jpg, which servers that map PHP with AddHandler run as PHP. Upper and lower case alike. Nor may a
+# hidden file be read, such as this one or a forgotten .env.
+<FilesMatch "(?i)(^\.|^web\.config$|\.(php\d*|pht|phtml|phar|phps|cgi|pl|py|sh|asp|aspx|jsp)(\.|$))">
+  <IfModule mod_authz_core.c>
+    Require all denied
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Deny from all
+  </IfModule>
+</FilesMatch>
+
+# An address there is no page at.
+ErrorDocument 404 /404.html
+
+# Browsers must not guess a file's type, so a photo is never run as a script; no other site may show these pages
+# inside its own (clickjacking); a <base> tag cannot send the page's links and scripts elsewhere; and another site
+# a visitor goes on to learns only this site's name, not the page. Scripts and styles are left to the theme.
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+  Header always set X-Frame-Options "SAMEORIGIN"
+  Header always set Content-Security-Policy "base-uri 'self'; frame-ancestors 'self'"
+  Header always set Referrer-Policy "strict-origin-when-cross-origin"
+</IfModule>

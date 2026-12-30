@@ -1,0 +1,9 @@
+{# The generic page of an entry, for any model: its title and date, then its fields (partials/entry-fields.twig). #}
+{include header}
+<article class="wrap">
+{include breadcrumb}
+<h1>{content:title}</h1>
+<p class="intro">{content:date}</p>
+{include entry-fields}
+</article>
+{include footer}

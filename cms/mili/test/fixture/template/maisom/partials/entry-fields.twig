@@ -1,0 +1,30 @@
+{# The fields of this page's content (an entry, or a single page), for any model, as the generic pages show them: the
+   photos, the texts (with a heading when the field has a name on the site), then the short values in a table.
+   Switches are left to templates that know what they mean. #}
+<div class="entry-main">
+{pics}
+{first}<div class="entry-photos">{/first}
+<figure><img src="[pics:src]" alt="{first}{content:title}{/first}" {lazy}></figure>
+{last}</div>{/last}
+{/pics}
+{field type=textarea,richtext filled=1}
+<section class="entry-text">
+{if([field:label])}
+<h2 class="details-title">[field:label]</h2>
+{/if}
+{# rich text: HTML filtered when it was saved in the admin (purify_details()) #}
+<div class="details-body">
+{if([field:type]=='richtext')}
+[field:value]
+{else}
+<p>[field:value|nl2br]</p>
+{/if}
+</div>
+</section>
+{/field}
+{field type=text,number,date,url,select filled=1}
+{first}<table class="specs entry-specs"><tbody>{/first}
+<tr><th scope="row">[field:label]</th><td>{if([field:type]=='url')}<a href="[field:value]">[field:value]</a>{else}[field:value]{/if}</td></tr>
+{last}</tbody></table>{/last}
+{/field}
+</div>

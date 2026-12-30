@@ -1,0 +1,46 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}语言{% endblock %}
+{% block heading %}站点{% endblock %}
+{% block tabs %}{{ m.site_tabs('languages', allowed) }}{% endblock %}
+{% block intro %}<p>默认语言的页面在网站根目录，其他语言在 <code>/代号/</code> 目录下。新语言先添加（不启用），填完翻译再启用。</p>{% endblock %}
+{% block main %}
+<section class="card">
+<table class="list">
+  <thead><tr><th>语言</th><th>代号</th><th>状态</th><th>翻译完成度</th><th>顺序</th><th></th></tr></thead>
+  <tbody>
+  {% for l in languages %}
+  {% set p = progress[l.code] ?? {done: 0, total: 0} %}
+  <tr>
+    <td>{{ l.name }}{% if l.is_default %} <strong>（默认）</strong>{% endif %}</td>
+    <td><code>{{ l.code }}</code></td>
+    <td>{% if l.enabled %}<span class="badge ok">已启用</span>{% else %}<span class="badge off">未启用</span>{% endif %}</td>
+    <td><meter min="0" max="{{ max(1, p.total) }}" value="{{ p.done }}"></meter> {{ p.total ? (100 * p.done / p.total)|round(0, 'floor') : 0 }}%（{{ p.done }}/{{ p.total }}）</td>
+    <td class="nowrap">{{ m.updown('language.move', {id: l.id}, loop.first, loop.last) }}</td>
+    <td class="act">
+      {% if not l.is_default %}{{ m.post('language.toggle', {id: l.id}, l.enabled ? '停用' : '启用', l.enabled ? '停用 ' ~ l.name ~ '？它的页面会从网站上删除。' : '', 'small') }}{% endif %}
+      {% if l.enabled and not l.is_default %}{{ m.post('language.default', {id: l.id}, '设为默认', '把 ' ~ l.name ~ ' 设为默认语言？所有页面的网址都会变。', 'small') }}{% endif %}
+    </td>
+  </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{{ m.pager(pager, 'languages') }}
+</section>
+
+<form method="post" action="{{ url('languages') }}" class="card">
+  {{ csrf_field() }}
+  <section class="part">
+  <header><h2>添加语言</h2></header>
+  <div class="grid">
+    <label>代号 <input name="code" value="{{ form.code ?? '' }}" placeholder="de" required>{{ m.error(errors, 'code') }}</label>
+    <label>名称（用这种语言写） <input name="name" value="{{ form.name ?? '' }}" placeholder="Deutsch" required>{{ m.error(errors, 'name') }}</label>
+    <label>按钮上的简称 <input name="short" value="{{ form.short ?? '' }}" placeholder="DE" required>{{ m.error(errors, 'short') }}</label>
+    <label>hreflang <input name="hreflang" value="{{ form.hreflang ?? '' }}" placeholder="de" required>{{ m.error(errors, 'hreflang') }}</label>
+    <label>html lang <input name="html_lang" value="{{ form.html_lang ?? '' }}" placeholder="de" required>{{ m.error(errors, 'html_lang') }}</label>
+    <label>og:locale <input name="og_locale" value="{{ form.og_locale ?? '' }}" placeholder="de_DE" required>{{ m.error(errors, 'og_locale') }}</label>
+  </div>
+  </section>
+  <p class="actions"><button class="primary">添加（先不启用）</button></p>
+</form>
+{% endblock %}

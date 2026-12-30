@@ -1,0 +1,112 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}{{ col ? '修改栏目 ' ~ col.slug : (new_page ? '新增单页' : '新增栏目') }}{% endblock %}
+{% block crumbs %}{% if single %}<a href="{{ url('pages') }}">单页</a>{% else %}<a href="{{ url('columns') }}">栏目</a>{% endif %} ›{% endblock %}
+{% block heading %}{{ col ? '修改栏目' : (new_page ? '新增单页' : '新增栏目') }}{% if col %} <code>{{ col.slug }}</code>{% endif %}{% endblock %}
+{% block actions %}{% if page %}<a class="button primary" href="{{ url('entry', {id: page}) }}">编辑单页内容</a>{% endif %}{% if col %}<a class="button" href="{{ url('column', {parent: col.id}) }}">{{ m.icon('plus') }}新增子栏目</a>{% endif %}{% endblock %}
+{% block tabs %}{% if new_page %}{{ m.pages_tabs(form.model, true) }}{% endif %}{% endblock %}
+{% block intro %}{% if new_page %}<p>单页是只有一个页面的栏目，例如“关于我们”。先填名称和网址名，保存以后再写它的内容。</p>{% elseif route and form.link and not errors %}<p>网站上的地址：<code>/{{ route }}</code>，打开后跳到 <code>{{ form.link }}</code></p>{% elseif route %}<p>网站上的地址：<code>/{{ route }}</code>（每种启用的语言各一页）</p>{% endif %}{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。</p>{% endif %}
+
+{# What visitors read at the left, where the column is and what it does at the right, with the button beside both. #}
+<form method="post" action="{{ url('column', col ? {id: col.id} : (new_page ? {model: form.model} : {})) }}" enctype="multipart/form-data" class="editor" data-guard>
+  {{ csrf_field() }}
+  <div class="editor-main">
+    <section class="card">
+      <h2>名称和简介</h2>
+      <div class="tabs" data-tabs>
+      {% for l in languages %}
+      <fieldset class="lang" data-lang="{{ l.code }}">
+        <legend>{{ m.lang(l) }}</legend>
+        <label>名称 <input name="name[{{ l.code }}]" value="{{ form.name[l.code] ?? '' }}"></label>
+        <label>简介 <textarea name="intro[{{ l.code }}]" rows="3">{{ form.intro[l.code] ?? '' }}</textarea></label>
+        {{ m.seo(form.seo, l, errors) }}
+      </fieldset>
+      {% endfor %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>{{ single ? '模板' : '页面和列表' }}</h2>
+      {% if not single %}<p class="hint">一般都跟随模型，这里只改这一个栏目。</p>{% endif %}
+      <div class="grid">
+        <label>{{ single ? '页面模板' : '列表页模板' }}
+          <select name="list_template">{{ m.template_options(form.list_template, templates, m.follow_template(model_row.list_template ?: (single ? 'page' : 'list'), templates), single ? 'single' : 'list') }}</select>
+          <small>{{ single ? '这个页面用哪个模板。' : '栏目自己的页面用哪个模板。只用来分组时不用选。' }}</small>
+          {{ m.error(errors, 'list_template') }}
+        </label>
+        {% if not single %}
+        <label>详情页模板
+          <select name="item_template">{{ m.template_options(form.item_template, templates, m.follow_template(model_row.item_template ?: 'item', templates), 'item') }}</select>
+          <small>栏目里每条内容的页面用哪个模板。</small>
+          {{ m.error(errors, 'item_template') }}
+        </label>
+{{ m.list_settings(form, errors, orders, model_row) }}
+        {% endif %}
+      </div>
+    </section>
+
+    <section class="card">
+      <h2>封面</h2>
+      <p class="hint">模板用到时才显示，例如首页上产品大类的图片。可以选栏目里内容的图片，也可以上传一张。</p>
+      {{ m.error(errors, 'cover') }}
+      {% if col %}
+      <div class="covers">
+        <label class="cover"><input type="radio" name="cover" value=""{% if form.cover == '' %} checked{% endif %}> <span class="none">不要封面</span></label>
+        {% for p in covers %}
+        <label class="cover"><input type="radio" name="cover" value="{{ p.id }}"{% if form.cover == p.id ~ '' %} checked{% endif %}> <img src="{{ url('media', {id: p.id}) }}" alt="" width="120" height="120" loading="lazy"></label>
+        {% endfor %}
+      </div>
+      {% endif %}
+      <label>上传新封面 <input type="file" name="cover_file" accept="image/jpeg,image/png,image/webp"></label>
+    </section>
+  </div>
+
+  <div class="editor-side">
+    <section class="card">
+      <h2>栏目设置</h2>
+      <label>上级栏目
+        <select name="parent">
+          <option value="0">无（顶级栏目）</option>
+          {% for c in parents %}{{ m.column_option(c, c.id == form.parent) }}{% endfor %}
+        </select>
+        {{ m.error(errors, 'parent') }}
+      </label>
+      <label>跳转链接
+        <input name="link" value="{{ form.link }}" maxlength="1000" list="column-jumps" placeholder="https://… 或 /news/" autocomplete="off" spellcheck="false">
+        <small>一般留空。填了以后，点这个栏目就打开这个地址，不再打开它自己的页面。站外的填完整网址，站内的填网址，例如 /news/，各种语言会打开自己的那一页。</small>
+        {{ m.error(errors, 'link') }}
+      </label>
+      {# shown once there is a link (admin.css) #}
+      <fieldset class="jump-open">
+        <legend>打开方式</legend>
+        <label class="check"><input type="radio" name="link_new" value="0"{% if not form.link_new %} checked{% endif %}> 当前页面打开</label>
+        <label class="check"><input type="radio" name="link_new" value="1"{% if form.link_new %} checked{% endif %}> 新页面打开</label>
+        <small>新页面打开：访客点菜单、页脚等处的这个栏目，浏览器另开一个标签页，原来的页面还在。</small>
+      </fieldset>
+      <datalist id="column-jumps">{% for c in jumps %}<option value="/{{ c.route }}">{{ c.name }}</option>{% endfor %}</datalist>
+      <label>模型
+        <select name="model"{% if has_entries %} disabled{% endif %}>
+          {% for x in models %}<option value="{{ x.id }}"{% if x.id == form.model %} selected{% endif %}>{{ x.name }}{% if x.kind == 'single' %}（单页）{% endif %}</option>{% endfor %}
+        </select>
+        <small>{{ has_entries ? '栏目里已经有内容，不能换模型。' : '栏目里的内容要填哪些项目。选单页模型，栏目本身就是一个页面。' }}</small>
+        {{ m.error(errors, 'model') }}
+      </label>
+      <label>网址名
+        <input name="slug" value="{{ form.slug }}" required pattern="[a-z0-9\-]+"{% if locked %} readonly{% endif %}>
+        <small>{% if locked %}网站模板用这个网址名找栏目，不能改。{% else %}只用小写字母、数字和 -。出现在网址里；发布后再改，旧网址会自动跳转到新网址。{% endif %}</small>
+        {{ m.error(errors, 'slug') }}
+      </label>
+      <fieldset>
+        <legend>页面</legend>
+        <label class="check"><input type="checkbox" name="is_page" value="1"{% if form.is_page %} checked{% endif %}> 有自己的页面</label>
+        <small>{{ single ? '不勾选就不单独成页：内容显示在模板放它的地方，例如首页的一段。' : '不勾选就只用来分组：没有自己的页面，内容显示在上级栏目的页面里。' }}</small>
+        <label class="check"><input type="checkbox" name="in_nav" value="1"{% if form.in_nav %} checked{% endif %}> 显示在网站导航里</label>
+        <small>网站模板决定导航里放哪些栏目，一般在顶部导航列出勾选了的顶级栏目。</small>
+      </fieldset>
+      <p class="actions"><button class="primary">保存</button></p>
+    </section>
+  </div>
+</form>
+{% endblock %}

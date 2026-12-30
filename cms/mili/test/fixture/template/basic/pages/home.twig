@@ -1,0 +1,23 @@
+{# The home page: the site's title and tagline, then a card for each section of the menu. The sections are the ones
+   ticked "显示在网站导航里" in the admin, so this page fits any site; a page of a site that knows its models may
+   list entries as well, with {list model=code order=date num=6}. A section that has no page of its own (it is shown on
+   the home page) is linked as /#code, so its card has that id. A picture with an empty src is left out by itself. #}
+{include header}
+<section class="hero"><div class="wrap">
+<h1>{site:title}</h1>
+<p>{site:tagline}</p>
+</div></section>
+<section class="block"><div class="wrap">
+<ul class="cards">
+{nav}
+<li class="card" id="[scode]"><a href="[link]">
+<img src="[cover]" alt="" {lazy}>
+<h2>[name]</h2>
+<p>[intro]</p>
+</a></li>
+{else}
+<li class="soon">{label:common.soon}</li>
+{/nav}
+</ul>
+</div></section>
+{include footer}

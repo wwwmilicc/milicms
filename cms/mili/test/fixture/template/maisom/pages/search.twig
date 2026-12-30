@@ -1,0 +1,24 @@
+{# 站内搜索: the search page of each language (/search/, /zh/search/ …). The page is the same for every search: the
+   script ({search:script}) reads ?q= from the address, looks through the published pages of the language
+   ({search:index}) and lists those that have every word in [data-search-results]; [data-search-count] gets
+   data-some, {n} being how many, or data-none. #}
+{set title='{label:search.title} — MAISOM' description={site:description}}
+{include header}
+<div class="page-head">
+<div class="container">
+<h1 class="page-title">{label:search.title}</h1>
+<form class="search-form" data-search action="{search:link}" role="search">
+<input type="search" name="q" aria-label="{label:search.title}" placeholder="{label:search.placeholder}">
+<button class="btn btn-primary">{label:search.button}</button>
+</form>
+</div>
+</div>
+<div class="entry-body">
+<div class="container">
+<p class="search-count" data-search-count data-none="{label:search.none}" data-some="{label:search.some}"></p>
+<ul class="search-results" data-search-results></ul>
+</div>
+</div>
+<script src="{search:index}" defer></script>
+<script src="{search:script}" defer></script>
+{include footer}

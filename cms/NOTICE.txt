@@ -1,0 +1,44 @@
+MILICMS (米莉CMS)
+Copyright 2026 MILICMS, https://www.mili.cc
+
+MILICMS is licensed under the Apache License, Version 2.0: see the file LICENSE.txt.
+Source code: https://github.com/wwwmilicc/milicms/
+
+It comes with the parts below. Each keeps its own license, whose text is in the file named after it.
+
+TinyMCE (with DOMPurify), the editor of the admin
+  GPL-2.0-or-later, or a commercial license of Tiny Technologies
+  admin/assets/tinymce/license.md
+
+TinyMCE language packs, the Chinese texts of the editor
+  the terms of TinyMCE; MIT for the package they come in
+  admin/assets/tinymce/langs/LICENSE.md
+
+HTML Purifier, which cleans the text of the editor
+  LGPL-2.1-or-later
+  mili/vendor/ezyang/htmlpurifier/LICENSE
+
+Twig, the language of the templates
+  BSD-3-Clause
+  mili/vendor/twig/twig/LICENSE
+
+Symfony Polyfill (ctype, mbstring) and Deprecation Contracts, which Twig needs
+  MIT
+  mili/vendor/symfony/polyfill-ctype/LICENSE
+  mili/vendor/symfony/polyfill-mbstring/LICENSE
+  mili/vendor/symfony/deprecation-contracts/LICENSE
+
+Composer autoloader, which loads the parts above
+  MIT
+  mili/vendor/composer/LICENSE
+
+Cormorant Garamond, the font of the admin's name
+  OFL-1.1
+  admin/assets/fonts/OFL-cormorant-garamond.txt
+
+Font Awesome 4.7 by Dave Gandy, a few icons on a page of the theme mili
+  OFL-1.1 (font), MIT (styles)
+  https://fontawesome.com/v4/license/
+
+MILICMS调试器.exe, the program for Windows, also carries PHP
+  PHP License 3.01, https://www.php.net/license/

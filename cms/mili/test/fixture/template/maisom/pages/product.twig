@@ -1,0 +1,74 @@
+{# Every product page has the same parts and the same specification rows; only the content differs. The intro is the
+   product's own, else its category's until the owner writes one. #}
+{set intro={content:intro default={sort:intro scode={sort:pcode}}}}
+{set title='{content:title} — MAISOM' description={page:intro}}
+{include header}
+{# Photos, then name, specifications and inquiry (beside the photos from 900px); the description runs full width below.
+   Every photo is in one strip: swiped on a phone, or brought into view by the thumbnails below it (site.js).
+   Without JavaScript a thumbnail is still a link to its photo.
+   A click on the photo in view, or on the enlarge button, shows it full screen in the dialog (site.js). #}
+<section class="product">
+<div class="container">
+{include breadcrumb}
+<div class="product-layout">
+<div class="product-gallery"{if({content:piccount}>1)} data-gallery{/if}>
+{if({content:piccount})}
+<div class="gallery-track"{if({content:piccount}>1)} role="group" aria-label="{label:product.photos}" tabindex="0"{/if}>
+{pics field=photos}
+<figure class="product-shot" id="photo-[pics:i]"><img src="[pics:src]" alt="{label:category.imageAlt name={content:title} n=[pics:i]}" {lazy}></figure>
+{/pics}
+</div>
+<button class="gallery-zoom" type="button" aria-label="{label:product.zoom}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M17 10.5a6.5 6.5 0 1 1-13 0 6.5 6.5 0 0 1 13 0ZM15.1 15.1 20 20M10.5 8v5M8 10.5h5"/></svg></button>
+{if({content:piccount}>1)}
+<ol class="gallery-thumbs">
+{pics field=photos}
+<li><a href="#photo-[pics:i]" aria-label="{label:product.showImage n=[pics:i] total={content:piccount}}"{first} aria-current="true"{/first}><img src="[pics:src]" alt="" loading="lazy" decoding="async"></a></li>
+{/pics}
+</ol>
+{/if}
+<dialog class="lightbox" aria-label="{label:product.photos}">
+<button class="lightbox-close" type="button" aria-label="{label:product.close}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+<div class="lightbox-track">
+{pics field=photos}
+<figure class="lightbox-shot"><img src="[pics:src]" alt="{label:category.imageAlt name={content:title} n=[pics:i]}" loading="lazy" decoding="async"></figure>
+{/pics}
+</div>
+{if({content:piccount}>1)}
+<p class="lightbox-count" aria-live="polite"></p>
+<button class="lightbox-prev" type="button" aria-label="{label:product.prev}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M15 5l-7 7 7 7"/></svg></button>
+<button class="lightbox-next" type="button" aria-label="{label:product.next}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M9 5l7 7-7 7"/></svg></button>
+{/if}
+</dialog>
+{else}
+<div class="soon">{label:common.soon}</div>
+{/if}
+</div>
+<div class="product-info">
+<h1 class="product-title">{content:title}</h1>
+<p class="product-intro">{page:intro}</p>
+<h2 id="specs-title" class="specs-title">{label:product.specs}</h2>
+<table class="specs" aria-labelledby="specs-title"><tbody>
+{field gid=specs}
+<tr><th scope="row">[field:label]</th>{if([field:value]!='')}<td>[field:value]</td>{else}<td class="tbc">{label:product.tbc}</td>{/if}</tr>
+{/field}
+</tbody></table>
+<a class="btn btn-primary" href="{lang:home}?product={sort:scode}#inquiry">{label:category.inquire name={content:title}}</a>
+</div>
+</div>
+</div>
+</section>
+<section class="product-details">
+<div class="container">
+<h2 class="details-title">{label:product.details}</h2>
+{# details: HTML filtered when it was saved in the admin (purify_details()), one <p> per paragraph #}
+{if({content:details})}
+<div class="details-body">
+{content:details}
+</div>
+{else}
+<p class="details-soon">{label:product.detailsSoon}</p>
+{/if}
+</div>
+</section>
+{include oem-band}
+{include footer}

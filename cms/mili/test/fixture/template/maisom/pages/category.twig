@@ -1,0 +1,36 @@
+{# A product category: its subcategories one below the other, each with its products. #}
+{set title='{sort:name} — MAISOM' description={sort:intro}}
+{include header}
+<div class="page-head">
+<div class="container">
+{include breadcrumb}
+<h1 class="page-title">{sort:name}</h1>
+<p class="page-intro">{sort:intro}</p>
+<nav class="chips" aria-label="{sort:name}"><ul>{sort parent={sort:scode}}<li><a href="#[sort:scode]">[sort:name]</a></li>{/sort}</ul></nav>
+</div>
+</div>
+{sort parent={sort:scode} as=sub}
+<section class="sub-block" id="[sub:scode]">
+<div class="container">
+<div class="sub-head">
+<h2>[sub:name]</h2>
+<a class="btn btn-outline" href="{lang:home}?product=[sub:scode]#inquiry">{label:category.inquire name=[sub:name]}</a>
+</div>
+{list scode=[sub:scode]}
+{first}<ul class="product-grid">{/first}
+{# Each product is one card: its first photo and its name, both one link to the product page. #}
+<li class="product-card"><a href="[list:link]"><div class="product-media">{if([list:cover])}<img src="[list:cover]" alt="" {lazy}>{else}<div class="soon" aria-hidden="true">{label:common.soon}</div>{/if}</div><span class="product-name">[list:title]</span></a></li>
+{last}</ul>{/last}
+{else}
+{if([sub:cover])}
+{# No products yet: the subcategory's cover (栏目 › 封面) where the first card would be, 即将推出 across the rest of the row. #}
+<div class="product-grid soon-row"><div class="product-media"><img src="[sub:cover]" alt="" loading="lazy" decoding="async"></div><div class="soon">{label:category.soon}</div></div>
+{else}
+<div class="soon">{label:category.soon}</div>
+{/if}
+{/list}
+</div>
+</section>
+{/sort}
+{include oem-band}
+{include footer}

@@ -1,0 +1,69 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}添加水印{% endblock %}
+{% block heading %}配置{% endblock %}
+{% block tabs %}{{ m.config_tabs('config.watermark') }}{% endblock %}
+{% block intro %}<p>在「内容」里上传的图片自动加上公司名、网址或 logo。只加在开启以后上传的图片上。</p>{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。什么都没有保存。</p>{% endif %}
+<form method="post" action="{{ url('config.watermark') }}" enctype="multipart/form-data" class="card wm-form" data-guard data-text-mark>
+  {{ csrf_field() }}
+  <section class="part">
+  <header><h2>水印类型</h2></header>
+  <div>
+  <label class="check"><input type="checkbox" name="enabled" value="1"{% if form.enabled %} checked{% endif %}> 开启水印</label>
+  <div class="wm-types">
+    {% for k, label in types %}<label class="check"><input type="radio" name="type" value="{{ k }}"{% if form.type == k %} checked{% endif %}> {{ label|tr }}</label>{% endfor %}
+  </div>
+  {{ m.error(errors, 'type') }}
+  </div>
+  </section>
+  <section class="part wm-text">
+    <header><h2>水印文字</h2></header>
+    <div class="grid">
+      <label>文字 <input name="text" value="{{ form.text }}" maxlength="{{ text_max }}" placeholder="MILICMS" autocomplete="off">
+        <small>比如公司名或网址。保存时由浏览器用电脑上的字体画成图片。</small>{{ m.error(errors, 'text') }}</label>
+      <label>颜色 <input type="color" name="color" value="{{ form.color }}">
+        <small>白色或浅灰色带一点阴影，放在什么颜色的照片上都看得清。</small>{{ m.error(errors, 'color') }}</label>
+    </div>
+    <input type="hidden" name="text_mark" value="">
+  </section>
+  <section class="part wm-image">
+    <header><h2>水印图片</h2></header>
+    <div class="wm-file">
+      {% if image %}<img class="wm-mark" src="{{ image }}" alt="现在的水印图片">{% else %}<p class="empty-note">还没有水印图片。</p>{% endif %}
+      <div>
+        <label>{{ image ? '换一张' : '上传水印图片' }} <input type="file" name="image" accept="image/png,image/webp,image/jpeg">
+          <small>最好是透明背景的 PNG，例如白色的 logo。</small>{{ m.error(errors, 'image') }}</label>
+        {% if image %}<label class="check"><input type="checkbox" name="remove_image" value="1"> 删除水印图片</label>{% endif %}
+      </div>
+    </div>
+  </section>
+  <section class="part">
+  <header><h2>位置、大小和透明度</h2></header>
+  <div class="wm-layout">
+    <fieldset>
+      <legend>位置</legend>
+      <div class="wm-grid">
+        {% for k, label in positions %}<label title="{{ label|tr }}"><input type="radio" name="position" value="{{ k }}"{% if form.position == k %} checked{% endif %}><span class="sr-only">{{ label|tr }}</span></label>{% endfor %}
+      </div>
+      {{ m.error(errors, 'position') }}
+    </fieldset>
+    <div>
+      <label>大小（%） <input type="number" name="size" value="{{ form.size }}" min="{{ ranges.size[0] }}" max="{{ ranges.size[1] }}" required>
+        <small>水印的宽度占图片宽度的百分之几。</small>{{ m.error(errors, 'size') }}</label>
+      <label>不透明度（%） <input type="number" name="opacity" value="{{ form.opacity }}" min="{{ ranges.opacity[0] }}" max="{{ ranges.opacity[1] }}" required>
+        <small>100 是原样不透明，越小越淡。</small>{{ m.error(errors, 'opacity') }}</label>
+    </div>
+  </div>
+  </section>
+  {% if preview %}
+  <section class="part">
+  <header><h2>效果</h2>
+    <p class="hint">按已经保存的设置画在最近上传的一张图片上。改了设置，保存以后再看。</p></header>
+  <div><img class="wm-preview" src="{{ preview }}" alt="加了水印的示例图片"></div>
+  </section>
+  {% endif %}
+  <p class="actions"><button class="primary">保存</button></p>
+</form>
+{% endblock %}

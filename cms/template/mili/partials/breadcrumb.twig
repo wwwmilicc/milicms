@@ -1,0 +1,7 @@
+{# 面包屑：首页（home= 写它的名字，不写就没有这一项）、上级栏目，最后是这一页自己（不带链接）。不用自己排样子时，写
+   {page:position} 就够了。 #}
+<nav class="breadcrumb" aria-label="{label:nav.breadcrumb}"><ol>
+{position home={label:nav.home}}
+<li>{if [active]}<span aria-current="page">[name]</span>{else}<a href="[link]">[name]</a>{/if}</li>
+{/position}
+</ol></nav>

@@ -1,0 +1,9 @@
+# No file under mili/ is reachable by URL, except mili/public/ (it has its own .htaccess).
+# Needed when the whole project folder is the web root (plan 5.2); with plan 5.1 this folder is outside it anyway.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>

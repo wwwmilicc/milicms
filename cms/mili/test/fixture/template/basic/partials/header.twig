@@ -1,0 +1,44 @@
+{# The top of every page: <head>, the site's name, the menu and the language links. Every page starts with
+   {include header} and ends with {include footer}. {page:title} and {page:description} are made from the page's entry or
+   section; one that wants others writes {set title=… description=…} before {include header}. #}
+<!doctype html>
+<html lang="{lang:html_lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{page:title}</title>
+<meta name="description" content="{page:description}">
+<meta name="keywords" content="{page:keywords}">
+<meta property="og:image" content="{page:image}">
+<meta name="google-site-verification" content="{site:verify.google}">
+<meta name="msvalidate.01" content="{site:verify.bing}">
+<meta name="baidu-site-verification" content="{site:verify.baidu}">
+<link rel="canonical" href="{lang:url}">
+{lang}
+<link rel="alternate" hreflang="[hreflang]" href="[url]">
+{/lang}
+{page:schema}
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="stylesheet" href="/assets/css/site.css">
+</head>
+<body>
+<a class="skip" href="#main">{label:nav.skip}</a>
+<header class="site-header"><div class="wrap">
+<a class="brand" href="{lang:home}">{site:title}</a>
+<nav aria-label="{label:nav.menu}"><ul>
+<li><a href="{lang:home}">{label:nav.home}</a></li>
+{nav}
+<li><a href="[link]"{if [active]} aria-current="page"{/if}>[name]</a></li>
+{/nav}
+</ul></nav>
+<form class="site-search" action="{search:link}" role="search">
+<input type="search" name="q" aria-label="{label:search.title}" placeholder="{label:search.placeholder}">
+<button>{label:search.button}</button>
+</form>
+<ul class="langs" aria-label="{label:nav.language}">
+{lang}
+<li><a href="[link]" hreflang="[hreflang]" lang="[html_lang]"{if [active]} aria-current="true"{/if}>[short]</a></li>
+{/lang}
+</ul>
+</div></header>
+<main id="main">

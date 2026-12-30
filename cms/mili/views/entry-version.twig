@@ -1,0 +1,25 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}以前的版本{% endblock %}
+{% block crumbs %}<a href="{{ url('entry', {id: entry.id}) }}">编辑{{ entry.model }} {{ entry.slug }}</a> ›{% endblock %}
+{% block actions %}{{ m.post('entry.version', {id: entry.id, version: kept.id}, '还原成这一版', '把内容换成这一版吗？现在的内容会留在修改历史里。', 'primary') }}{% endblock %}
+{% block intro %}<p>{{ kept.created_at|date('Y-m-d H:i:s') }} {{ kept.username }} {{ kept.reason|tr }}以前的样子，和现在比较。还原会换回文字、图片、SEO、日期和页面模板；网址名、栏目和状态保持现在的。</p>{% endblock %}
+{% block main %}
+<section class="card">
+  {% if rows or photos %}
+  <table class="list compare">
+    <thead><tr><th>项目</th><th>这一版</th><th>现在</th></tr></thead>
+    <tbody>
+    {% for r in rows %}
+    <tr><th scope="row">{{ r.name }}{% if r.lang %}<br><small>{{ r.lang }}</small>{% endif %}</th><td><div class="compare-text">{{ r.then }}</div></td><td><div class="compare-text">{{ r.now }}</div></td></tr>
+    {% endfor %}
+    {% for r in photos %}
+    <tr><th scope="row">{{ r.name }}</th>{% for list in [r.then, r.now] %}<td><div class="compare-photos">{% for f in list %}<img src="{{ url('media', {file: f}) }}" alt="" width="80" height="80" loading="lazy">{% endfor %}</div></td>{% endfor %}</tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty-note">这一版和现在的内容一样。</p>
+  {% endif %}
+</section>
+{% endblock %}

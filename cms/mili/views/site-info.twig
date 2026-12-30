@@ -1,0 +1,158 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}站点信息{% endblock %}
+{% block heading %}站点{% endblock %}
+{% block tabs %}{{ m.site_tabs('settings', allowed) }}{% endblock %}
+{% block intro %}<p>网址、logo、搜索引擎、分享图片、统计和社媒链接。公司名称和联系方式在旁边的<a href="{{ url('company') }}">公司信息</a>里。</p>{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。什么都没有保存。</p>{% endif %}
+<form method="post" action="{{ url('settings') }}" enctype="multipart/form-data" class="card" data-guard>
+  {{ csrf_field() }}
+  <section class="part">
+    <header><h2>网站状态</h2>
+      <p class="hint">关闭以后，网站的每个网址都显示关站页，后台照常能用。保存后马上生效，不用生成全站。</p></header>
+    <div class="site-status{{ closed ? ' was-closed' }}">
+      <input type="hidden" name="closed" value="1">
+      <input type="checkbox" role="switch" class="toggle-input" id="site-open" name="closed" value="0"{% if not (form.closed ?? closed) %} checked{% endif %}>
+      <label class="toggle" for="site-open"><i aria-hidden="true"></i><span class="when-on">开启</span><span class="when-off">{{ ui_lang == 'en' ? 'Closed' : '关闭' }}</span></label>
+      <span class="toggle-links"><a href="{{ url('site.page', {kind: 'closed'}) }}" target="_blank" rel="noopener">看关站页</a> · <a href="{{ url('site.page', {kind: '404'}) }}" target="_blank" rel="noopener">看 404 页</a></span>
+      <button class="primary small save-now">保存</button>
+      <div class="unfold"><div>
+        <h3>关站提示</h3>
+        <p class="hint">写在关站页上，例如关站的原因、什么时候恢复。留空就用灰色的那句。空一行就是另起一段。</p>
+        <div class="tabs" data-tabs>
+        {% for l in languages %}
+        <fieldset class="lang" data-lang="{{ l.code }}">
+          <legend>{{ m.lang(l) }}</legend>
+          <label><span class="sr-only">关站提示</span><textarea name="lang[closed][{{ l.code }}]" rows="4" maxlength="500" placeholder="{{ closed_default[l.code] }}">{{ form.lang.closed[l.code] ?? '' }}</textarea>
+            {{ m.error(errors, 'closed.' ~ l.code) }}</label>
+        </fieldset>
+        {% endfor %}
+        </div>
+      </div></div>
+    </div>
+  </section>
+  <section class="part" id="https">
+    <header><h2>HTTPS</h2>
+      <p class="hint">网址用 https:// 开头，浏览器才不提示「不安全」。证书在主机面板里申请，多数主机有免费的，通常叫「SSL 证书」。</p></header>
+    <div class="html-kind">
+      {% if https.is == 'on' %}<p><span class="badge ok">已开启</span> 网站在用 HTTPS，用 http 打开的网址自动跳转到 https。</p>
+      {% elseif https.is == 'unbuilt' %}<p><span class="badge draft">还差一步</span> 证书已经生效，正式网址也改好了。点「生成全站」以后，用 http 打开的网址自动跳转到 https。</p>
+      {% elseif https.is == 'unseen' %}<p><span class="badge ok">已开启</span> 网站在用 HTTPS。这台主机没有告诉程序访客用的是 http 还是 https，所以不能在这里自动跳转：请在主机面板或 CDN 里打开「强制 HTTPS」。</p>
+      {% elseif https.is == 'lost' %}<p><span class="badge draft">证书失效</span> 用 {{ https.url }} 打不开网站了，已经暂停自动跳转。请到主机面板续期或重新申请证书，好了以后自动恢复。</p>
+      {% elseif https.is == 'browser' %}<p><span class="badge draft">可以切换</span> 你的浏览器能用 <code>{{ https.url }}</code> 打开网站。请先在新窗口里打开它，浏览器没有提示「不安全」，再点「切换到 HTTPS」。</p>
+      {% elseif https.is == 'none' %}<p><span class="badge off">还没有证书</span> 在主机面板申请证书并部署到这个域名，生效以后这里会自动发现，把网站切换到 HTTPS，一小时检查一次。</p>
+      {% elseif https.is == 'local' %}<p>在自己电脑上不用管。上传到主机、在主机面板申请证书以后，会自动发现证书，把网站切换到 HTTPS。</p>
+      {% elseif https.is == 'nowhere' %}<p>先在下面填好正式网址，再用这个网址打开主机上的后台，才能检查。</p>{% endif %}
+      {% if https.is not in ['local', 'nowhere', 'off'] %}<p class="buttons">{% if https.is == 'browser' %}<button class="small primary" form="https-form" name="do" value="on">切换到 HTTPS</button>{% endif %}<button class="small" form="https-form" name="do" value="check">现在检查</button>{% if https.checked %} <span class="hint">上次检查：{{ https.checked }}</span>{% endif %}</p>{% endif %}
+      <label class="check"><input type="radio" name="set[https]" value=""{% if form.set.https != 'off' %} checked{% endif %}><span>自动（默认）
+        <small>发现证书生效，就把正式网址改成 https:// 开头，并让 http 的网址自动跳转过去。证书失效时暂停跳转。</small></span></label>
+      <label class="check"><input type="radio" name="set[https]" value="off"{% if form.set.https == 'off' %} checked{% endif %}><span>{{ ui_lang == 'en' ? 'Off' : '关闭' }}
+        <small>不检查，也不跳转。改了以后先保存，再点「生成全站」。</small></span></label>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>HTML 目录</h2>
+      <p class="hint">「生成全站」往 html 文件夹里放什么。改了以后先保存，再点「生成全站」。</p></header>
+    <div class="html-kind">
+      <label class="check"><input type="radio" name="set[html]" value=""{% if form.set.html != 'full' %} checked{% endif %}><span>只生成 HTML（默认）
+        <small>html 里只有网页。样式、脚本、图片直接用 template 和 upload 里的，不占两份空间；以前复制到 html 里的，生成时自动删掉。整个系统都上传到主机时选这个。</small></span></label>
+      <label class="check"><input type="radio" name="set[html]" value="full"{% if form.set.html == 'full' %} checked{% endif %}><span>生成全量网站
+        <small>样式、脚本、图片也复制到 html，这个文件夹自己就是一个完整的网站。只把 html 上传到主机，或者域名绑定在 html 上时选这个。</small></span></label>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>基本信息</h2></header>
+    <div>
+    <div class="grid">
+      <label>网站名称 <input name="set[siteName]" value="{{ form.set.siteName }}" required maxlength="20">
+        <small>后台左上角、登录页和浏览器标签上显示的名称。</small>{{ m.error(errors, 'siteName') }}</label>
+      <label>正式网址<input name="set[siteUrl]" value="{{ form.set.siteUrl }}" placeholder="http://www.your-domain.com" required>
+        <small>用于规范网址、结构化数据、分享图片和 sitemap.xml。</small>{{ m.error(errors, 'siteUrl') }}</label>
+      <label>ICP 备案号 <input name="set[icp]" value="{{ form.set.icp }}" placeholder="沪ICP备12345678号-1" maxlength="50">
+        <small>显示在每一页最底下。服务器不在中国大陆可以不填。</small>{{ m.error(errors, 'icp') }}</label>
+      <label>FormSubmit <input name="set[formsubmitId]" value="{{ form.set.formsubmitId }}">
+        <small>询盘表单发到这个地址，可以填邮箱或 FormSubmit 给的随机代码。</small>{{ m.error(errors, 'formsubmitId') }}</label>
+      <label>网站模板 <input value="{{ theme }}" readonly>
+        <small>网站用 template/{{ theme }}/ 里的模板生成。要换模板，去{% if 'themes' in allowed %}<a href="{{ url('themes') }}">模板</a>{% else %}模板{% endif %}页。</small></label>
+    </div>
+    {% include 'setting-images.twig' with {images: {'image.logo': images['image.logo']}, reset: '恢复成模板自带的 logo', none: '现在用的是模板自带的 logo。'} %}
+    <p class="hint">每一页的页眉和页脚都用这个 logo。请上传透明背景的 PNG：页脚把它显示成白色。</p>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>标题、描述和页脚文字</h2>
+      <p class="hint">首页的标题和描述会出现在搜索结果里。每种启用的语言都要填，关键词除外。</p></header>
+    <div>
+    <div class="tabs" data-tabs>
+    {% for l in languages %}
+    <fieldset class="lang" data-lang="{{ l.code }}">
+      <legend>{{ m.lang(l) }}</legend>
+      <label>首页标题 <input name="text[title][{{ l.code }}]" value="{{ form.text['title'][l.code] ?? '' }}">
+        {{ m.error(errors, 'title.' ~ l.code) }}</label>
+      <label>首页描述 <textarea name="text[description][{{ l.code }}]" rows="3">{{ form.text['description'][l.code] ?? '' }}</textarea>
+        <small>一两句话，搜索结果里标题下面那段。</small>{{ m.error(errors, 'description.' ~ l.code) }}</label>
+      <label>关键词 <input name="lang[keywords][{{ l.code }}]" value="{{ form.lang.keywords[l.code] ?? '' }}" maxlength="200">
+        <small>选填，用逗号隔开。栏目和内容没有自己的关键词时用这里的。</small>{{ m.error(errors, 'keywords.' ~ l.code) }}</label>
+      <label>页脚标语 <input name="text[tagline][{{ l.code }}]" value="{{ form.text['tagline'][l.code] ?? '' }}">
+        {{ m.error(errors, 'tagline.' ~ l.code) }}</label>
+      <label>版权文字 <input name="text[copyright][{{ l.code }}]" value="{{ form.text['copyright'][l.code] ?? '' }}">
+        <small>每一页最底下"© 年份 公司名称"后面的那句。</small>{{ m.error(errors, 'copyright.' ~ l.code) }}</label>
+    </fieldset>
+    {% endfor %}
+    </div>
+    <p class="hint">栏目和每条内容也可以单独设 SEO：在它们的编辑页里展开「搜索引擎优化（SEO）」。</p>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>分享图片</h2>
+      <p class="hint">网页分享到 Facebook、X 这些网站时卡片上的图片。页面没有自己的图片时才用这一张。</p></header>
+    <div>
+    {% include 'setting-images.twig' with {images: {'image.share': images['image.share']}, reset: '不用分享图片', none: '还没有分享图片。'} %}
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>访问统计</h2>
+      <p class="hint">选填。填了代码，每一页都会加上这个统计；空着就没有。</p></header>
+    <div>
+    <div class="grid">
+      <label>Google Analytics 衡量 ID <input name="set[analytics.ga4]" value="{{ form.set['analytics.ga4'] }}" placeholder="G-XXXXXXXXXX">
+        <small>在 GA4 的"管理 → 数据流"里。有欧盟访客时，GDPR 一般要求先征得同意，网站目前没有这个提示条。</small>{{ m.error(errors, 'analytics.ga4') }}</label>
+      <label>百度统计 <input name="set[analytics.baidu]" value="{{ form.set['analytics.baidu'] }}" placeholder="32 位数字和字母">
+        <small>百度统计给的代码里，hm.js? 后面那一串。</small>{{ m.error(errors, 'analytics.baidu') }}</label>
+    </div>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>搜索引擎验证</h2>
+      <p class="hint">选填。在搜索引擎的站长平台选「HTML 标记」验证，把给的 &lt;meta&gt; 标记整个粘贴进来，生成并上传后再点「验证」。</p></header>
+    <div>
+    <div class="grid">
+      {% for key, v in verify %}
+      <label>{{ v[0]|tr }} <input name="set[{{ key }}]" value="{{ form.set[key] }}" placeholder="&lt;meta name=&quot;{{ v[1] }}&quot; content=&quot;…&quot;&gt;">{{ m.error(errors, key) }}</label>
+      {% endfor %}
+    </div>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>社媒链接</h2>
+      <p class="hint">只显示填了的。要以 https:// 开头。</p></header>
+    <div>
+    <div class="grid">
+      {% for key, label in social %}
+      <label>{{ label }} <input name="set[social.{{ key }}]" value="{{ form.set['social.' ~ key] }}" placeholder="https://">{{ m.error(errors, 'social.' ~ key) }}</label>
+      {% endfor %}
+    </div>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>首页图片</h2>
+      <p class="hint">「扩展 › 轮播图片」里有 home 轮播时，首页用轮播，不用这里的图片。</p></header>
+    <div>
+    {% include 'setting-images.twig' with {images: images|filter((img, key) => key not in ['image.logo', 'image.share']), reset: '恢复成模板自带的图片', none: '现在用的是模板自带的图片。'} %}
+    </div>
+  </section>
+  <p class="actions"><button class="primary">保存</button></p>
+</form>
+<form method="post" action="{{ url('settings.https') }}" id="https-form">{{ csrf_field() }}</form>{# the buttons of the part HTTPS: they save nothing else #}
+{% endblock %}

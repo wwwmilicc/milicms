@@ -1,0 +1,33 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}用户{% endblock %}
+{% block actions %}<a class="button primary" href="{{ url('role') }}">{{ m.icon('plus') }}新建角色</a>{% endblock %}
+{% block tabs %}{{ m.user_tabs('roles') }}{% endblock %}
+{% block intro %}<p>角色决定账号能打开左侧菜单的哪些部分，没给的部分看不到也打不开。「管理员」能打开全部，不能修改。</p>{% endblock %}
+{% block main %}
+<section class="card">
+  <table class="list roles">
+    <thead><tr><th>角色</th><th>能打开的菜单</th><th class="num">账号数</th><th></th></tr></thead>
+    <tbody>
+    {% for r in roles %}
+    <tr>
+      <td><strong>{{ r.name }}</strong></td>
+      <td>
+        {%- set parts = [] %}
+        {%- for g, pages in groups %}
+          {%- set mine = pages|keys|filter(p => p in r.pages) %}
+          {%- if mine|length == pages|length %}{% set parts = parts|merge([m.menu_label(g) ~ '']) %}
+          {%- elseif mine %}{% set parts = parts|merge([m.menu_label(g) ~ '（' ~ mine|map(p => m.menu_label(p) ~ '')|join('、') ~ '）']) %}{% endif %}
+        {%- endfor %}
+        {{- parts ? parts|join('；') : '只有仪表盘' -}}
+      </td>
+      <td class="num">{{ r.users }}</td>
+      <td class="act">{% if r.id != admin_role %}<span class="buttons"><a class="button small" href="{{ url('role', {id: r.id}) }}">编辑</a>
+        {{- m.post('role.delete', {id: r.id}, '删除', '删除角色 ' ~ r.name ~ ' 吗？', 'small danger') -}}
+      </span>{% endif %}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+{% endblock %}

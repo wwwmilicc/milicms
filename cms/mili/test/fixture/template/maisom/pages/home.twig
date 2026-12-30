@@ -1,0 +1,98 @@
+{# The home page: slides, product categories, then the single pages about, service and work-with-us (单页, without a
+   page of their own: the menu links to their sections here), and the inquiry form. #}
+{set title={site:title} description={site:description}}
+{include header}
+<section class="hero">
+<div class="container hero-inner">
+<div class="hero-copy">
+<p class="eyebrow">{label:hero.eyebrow}</p>
+<h1 class="hero-title">{label:hero.titleBefore}<em>{label:hero.titleEm}</em>{label:hero.titleAfter}</h1>
+<p class="lead">{label:hero.lead}</p>
+<div class="hero-actions">
+<a class="btn btn-primary" href="{sort:link scode=products}">{label:hero.ctaProducts}</a>
+<a class="btn btn-outline" href="#inquiry">{label:hero.ctaInquiry}</a>
+</div>
+</div>
+{# The slides of the group "home" (扩展 › 轮播图片) one after another, each title the text of its photo; without any, the
+   home page photo of 站点信息. assets/img/hero.webp is 624×912, see mili/tools/prep_assets.py; a photo set in the admin
+   is cropped to that size. site.js turns the slides and shows the button that pauses them when there are two or more. #}
+{slide gid=home}
+{first}
+<div class="arch-frame"><div class="arch">
+{/first}
+{set photo}<img src="[slide:src]" alt="[slide:title]" width="624" height="912" {lazy}>{/set}
+{if([slide:link])}<a class="slide{first} is-current{/first}" href="[slide:link]">{page:photo}</a>{else}<div class="slide{first} is-current{/first}">{page:photo}</div>{/if}
+{last}
+</div>
+{if([slide:i]>1)}<button class="slides-toggle" type="button" aria-label="{label:hero.pause}" data-label-pause="{label:hero.pause}" data-label-play="{label:hero.play}" hidden><svg class="icon-pause" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><rect x="6" y="5" width="4" height="14" rx="1"/><rect x="14" y="5" width="4" height="14" rx="1"/></svg><svg class="icon-play" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" focusable="false"><path d="M8 5.5v13a1 1 0 0 0 1.5.86l10.5-6.5a1 1 0 0 0 0-1.72L9.5 4.64A1 1 0 0 0 8 5.5z"/></svg></button>{/if}
+</div>
+{/last}
+{else}
+<div class="arch-frame"><div class="arch"><img src="{site:hero default=/assets/img/hero.webp}" alt="" width="624" height="912" {lazy}></div></div>
+{/slide}
+</div>
+</section>
+<section id="products" class="section">
+<div class="container">
+<div class="section-head"><h2 class="section-title"><span class="dots" aria-hidden="true">• • •</span><span>{label:cats.title}</span><span class="dots" aria-hidden="true">• • •</span></h2><p class="section-sub">{label:cats.sub}</p></div>
+<div class="cat-grid">
+{# The heading link is stretched over the whole card in CSS: one tab stop per card.
+   The · between the subcategories comes from site.css. #}
+{sort parent=products as=cat}
+<article class="cat-card">
+<div class="cat-media">{if([cat:cover])}<img src="[cat:cover]" alt="" loading="lazy" decoding="async">{else}<div class="soon">{label:common.soon}</div>{/if}</div>
+<h3 class="cat-name"><a href="[cat:link]">[cat:name]</a></h3>
+<p class="cat-subs">{sort parent=[cat:scode] as=sub}<span>[sub:name]</span> {/sort}</p>
+<span class="more" aria-hidden="true">{label:common.explore} →</span>
+</article>
+{/sort}
+</div>
+</div>
+</section>
+{# 关于我们: its paragraphs, then a list whose bold starts are labels (site.css), and its cover, else
+   assets/img/about.webp (1200×633). #}
+{content scode=about}
+<section id="about" class="section about">
+<div class="container">
+<div class="section-head"><h2 class="section-title"><span class="dots" aria-hidden="true">• • •</span><span>[content:title]</span><span class="dots" aria-hidden="true">• • •</span></h2><p class="section-sub">{sort:intro scode=about}</p></div>
+<div class="about-grid">
+<div class="about-copy">
+[content:content]
+</div>
+<div class="about-media"><img src="{sort:cover scode=about default=/assets/img/about.webp}" alt="" width="1200" height="633" loading="lazy" decoding="async"></div>
+</div>
+</div>
+</section>
+{/content}
+{# 服务优势: a list, each item a bold title and a line, with the icons of the approved style-A mockup in turn: gift,
+   heart, chat, check circle (site.css). #}
+{content scode=service}
+<section id="service" class="section">
+<div class="container">
+<div class="section-head"><h2 class="section-title"><span class="dots" aria-hidden="true">• • •</span><span>[content:title]</span><span class="dots" aria-hidden="true">• • •</span></h2><p class="section-sub">{sort:intro scode=service}</p></div>
+<div class="service-grid">
+[content:content]
+</div>
+</div>
+</section>
+{/content}
+{# 合作洽谈: its name above its title, its intro, what it says, then how to reach us and the form. #}
+<section id="work-with-us" class="work">
+<div class="container work-inner">
+<div class="work-copy">
+{content scode=work-with-us}
+<p class="eyebrow">[content:sortname]</p>
+<h2 class="work-title">[content:title]</h2>
+<p class="work-sub">{sort:intro scode=work-with-us}</p>
+[content:content]
+{/content}
+<div class="work-direct">
+<p class="work-direct-title">{label:work.direct}</p>
+<p><span class="work-label">{label:contact.email}</span> <a href="mailto:{site:email}">{site:email}</a></p>
+<p><span class="work-label">{label:contact.whatsapp}</span> <a href="{site:whatsapp|whatsapp_link}">{site:whatsapp}</a></p>
+</div>
+</div>
+{include inquiry-form}
+</div>
+</section>
+{include footer}

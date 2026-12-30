@@ -1,0 +1,26 @@
+{# The products page: every category with its photo, its subcategories and a link to its page. #}
+{set title='{sort:name} — MAISOM' description={sort:intro}}
+{include header}
+<div class="page-head">
+<div class="container">
+<h1 class="page-title">{sort:name}</h1>
+<p class="page-intro">{sort:intro}</p>
+<nav class="chips" aria-label="{label:cats.title}"><ul>{sort parent={sort:scode}}<li><a href="#[sort:scode]">[sort:name]</a></li>{/sort}</ul></nav>
+</div>
+</div>
+{sort parent={sort:scode} as=cat}
+<section class="cat-block" id="[cat:scode]">
+<div class="container cat-block-inner">
+{# The image repeats the "View all" link for pointer users, so it stays out of the tab order. #}
+<a class="cat-block-media" href="[cat:link]" tabindex="-1" aria-hidden="true">{if([cat:cover])}<img src="[cat:cover]" alt="" {lazy}>{else}<div class="soon">{label:common.soon}</div>{/if}</a>
+<div class="cat-block-copy">
+<h2>[cat:name]</h2>
+<p>[cat:intro]</p>
+<ul class="sub-links">{sort parent=[cat:scode] as=sub}<li><a href="[sub:link]">[sub:name]</a></li>{/sort}</ul>
+<a class="more" href="[cat:link]">{label:common.viewAll} <span aria-hidden="true">→</span></a>
+</div>
+</div>
+</section>
+{/sort}
+{include oem-band}
+{include footer}

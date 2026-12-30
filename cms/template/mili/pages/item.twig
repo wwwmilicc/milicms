@@ -1,0 +1,16 @@
+{# 通用内容页，哪种模型都能用：标题、日期、填了的全部字段，最后是上一篇和下一篇。 #}
+{include header}
+<article>
+<section class="page-head">
+<div class="wrap narrow">
+{include breadcrumb}
+<h1>{content:title}</h1>
+<p class="meta"><time datetime="{content:date}">{content:date}</time></p>
+</div>
+</section>
+<div class="wrap page-body narrow">
+{include entry-fields}
+{include prevnext}
+</div>
+</article>
+{include footer}

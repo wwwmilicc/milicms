@@ -1,0 +1,32 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}修改我的密码{% endblock %}
+{% block crumbs %}{% if 'users' in allowed %}<a href="{{ url('users') }}">用户</a> ›{% endif %}{% endblock %}
+{% block main %}
+<form method="post" action="{{ url('account') }}" class="card narrow">
+  <h2>修改密码</h2>
+  {% if error %}<p class="flash error" role="alert">{{ error|tr }}</p>{% endif %}
+  {{ csrf_field() }}
+  <input type="text" name="username" value="{{ user.username }}" autocomplete="username" hidden>{# for password managers #}
+  {% if ask_current %}<label>现在的密码 <input type="password" name="current" autocomplete="current-password" required></label>
+  {% else %}<p>你还在用初始密码 <code>123456</code>，请改成只有你自己知道的密码。</p>{% endif %}
+  <label>新密码 <input type="password" name="password" autocomplete="new-password" required minlength="{{ pw.min }}"><small>{{ pw.hint|tr }}改了以后，其他地方的登录都会退出。</small></label>
+  <label>再输入一次新密码 <input type="password" name="password2" autocomplete="new-password" required minlength="{{ pw.min }}"></label>
+  <button class="primary">修改密码</button>
+</form>
+{% if 'config' in allowed %}<p class="hint">登录两步验证在 <a href="{{ url('config.security') }}#totp">配置 › 安全配置</a> 里开启和关闭。</p>
+{% else %}{% include 'totp.twig' %}{% endif %}
+<section class="card">
+  <h2>我的登录记录</h2>
+  <table class="list">
+    <thead><tr><th>时间</th><th>IP</th><th>设备</th><th>事件</th></tr></thead>
+    <tbody>
+    {% for l in logs %}
+    <tr><td class="nowrap">{{ l.created_at|date('Y-m-d H:i:s') }}</td><td class="nowrap">{{ l.ip }}</td><td class="nowrap"{% if l.agent %} title="{{ l.agent }}"{% endif %}>{{ l.device ?: (l.agent ? '其他' : '—') }}</td><td{% if l.type in ['login_failed', 'login_blocked'] %} class="bad"{% endif %}>{{ l.message|tr }}</td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ m.pager(pager, 'account') }}
+  <p>所有账号的记录在 <a href="{{ url('logs', {kind: 'login'}) }}">日志 › 系统日志</a> 里。</p>
+</section>
+{% endblock %}

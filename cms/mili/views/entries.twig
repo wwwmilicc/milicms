@@ -1,0 +1,85 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}{{ model.name|content_label }}{% endblock %}
+{% block actions %}{% if not columns and model.id and 'columns' in allowed %}<a class="button primary" href="{{ url('column', {parent: 0, model: model.id}) }}">{{ m.icon('plus') }}新增栏目</a>{% endif %}{% if model.id %}{{ m.transfer_buttons('entries', {model: model.key}) }}{{ m.trash_button({of: 'entries', model: model.key}, trash) }}{% endif %}{% endblock %}
+{% block tabs %}{% if columns %}{{ m.content_tabs(model, false, column) }}{% endif %}{% endblock %}
+{% block intro %}<p>模型是「{{ model.name }}」的内容，按「排序」的数字排列，置顶的在最前面。状态、置顶、推荐点一下就改；排序改好数字后点「保存排序」。</p>{% endblock %}
+{% block main %}
+{# What every link and action on this page keeps: the model, the column, the search and the page size, then the page. #}
+{% set filter = {model: model.key, column: column, q: q, per: per != sizes|first ? per : 0}|filter(v => v) %}
+{% set here = filter|merge(pager.page > 1 ? {page: pager.page} : {}) %}
+{{ m.list_lang_form(back) }}
+{% if model.id %}{{ m.content_import('entries', {model: model.key}, model.name, import_open, part_size, columns) }}{% endif %}
+<section class="card">
+<form method="get" class="toolbar" role="search" id="filter">
+  <input type="hidden" name="r" value="entries"><input type="hidden" name="model" value="{{ model.key }}">
+  <label>栏目
+    <select name="column" data-autosubmit>
+      <option value="0">全部栏目</option>
+      {% for c in columns %}{{ m.column_option(c, c.id == column, not c.open) }}{% endfor %}
+    </select>
+  </label>
+  <label>搜索 <input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="标题或网址名里的字"></label>
+  <button>搜索</button>
+  {% if column or q %}<a class="button" href="{{ url('entries', filter|filter((v, k) => k in ['model', 'per'])) }}">清除搜索</a>{% endif %}
+  {{ m.list_lang(list_langs, list_lang) }}
+</form>
+  {% if rows %}
+  <table class="list entries">
+    <thead><tr>
+      <th class="check"><input type="checkbox" data-check-all="batch" aria-label="勾选本页全部" hidden></th>
+      <th class="num">ID</th><th>栏目</th><th>标题</th><th>发布时间</th><th class="on" title="在同一栏目里排第几">排序</th><th class="on">状态</th><th class="on">置顶</th><th class="on">推荐</th><th class="num" title="网站上的页面被打开的次数，所有语言合计">访问量</th><th><span class="sr-only">操作</span></th>
+    </tr></thead>
+    <tbody>
+    {% for e in rows %}
+    {% set at = here|merge({id: e.id}) %}
+    <tr id="e{{ e.id }}">
+      <td class="check"><input type="checkbox" name="ids[]" value="{{ e.id }}" form="batch" aria-label="勾选 {{ e.title }}"></td>
+      <td class="num">{{ e.id }}</td>
+      <td class="nowrap">{{ e.column }}</td>
+      <td class="title"><div class="one-line"><span><a href="{{ url('entry', {id: e.id}) }}" title="{{ e.title }} · {{ e.slug }}">{{ e.title }}</a>{% if e.photos %}<span class="has-photos" title="{{ e.photos }} 张图片">图</span>{% endif %}</span><code>{{ e.slug }}</code></div></td>
+      <td class="nowrap" title="最后修改：{{ e.updated_at|date('Y-m-d H:i') }}">{% if e.publish_at %}<span class="timed-at" data-off="status">定时 {{ e.publish_at|date('Y-m-d H:i') }}</span>{% else %}{{ e.date ?: e.created_at|date('Y-m-d H:i') }}{% endif %}</td>
+      <td class="on"><input type="hidden" name="was[{{ e.id }}]" value="{{ e.place }}" form="sorting"><input class="cell sort" name="sort[{{ e.id }}]" value="{{ e.place }}" form="sorting" inputmode="numeric" pattern="[1-9][0-9]*" maxlength="6" required aria-label="{{ e.title }} 的排序"></td>
+      <td class="on">{{ m.flag('entry.set', at|merge({set: 'status'}), e.status == 'published', '发布 ' ~ e.title) }}</td>
+      <td class="on">{{ m.flag('entry.set', at|merge({set: 'pinned'}), e.pinned, '置顶 ' ~ e.title) }}</td>
+      <td class="on">{{ m.flag('entry.set', at|merge({set: 'featured'}), e.featured, '推荐 ' ~ e.title) }}</td>
+      <td class="num">{{ e.views }}</td>
+      <td class="act"><span class="buttons">
+        {% if preview_url %}<a class="button small" href="{{ preview_url ~ e.route }}" target="_blank" rel="noopener" title="在网站上查看" data-on="status"{% if e.status != 'published' %} hidden{% endif %}>查看</a>{% endif %}
+        <a class="button small" href="{{ url('entry', {id: e.id}) }}">编辑</a>
+        {{ m.post('entry.delete', at, '删除', '删除 ' ~ e.title ~ '？它会进回收站，保留 ' ~ trash_days ~ ' 天。', 'small danger') }}
+      </span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {# 保存排序 is a form of its own: Enter in a number saves the order, not the first of the batch buttons. #}
+  <div class="list-tools">
+    <form method="post" action="{{ url('entries', here) }}" id="batch" class="batch">
+      {{ csrf_field() }}
+      <span class="batch-label">勾选的内容</span>
+      <button name="do" value="published" class="small">发布</button>
+      <button name="do" value="draft" class="small">设为草稿</button>
+      <span class="batch-move">
+        <select name="to" aria-label="移动或复制到哪个栏目">
+          <option value="">移动/复制到栏目…</option>
+          {% for c in columns %}{{ m.column_option(c, false, not c.open) }}{% endfor %}
+        </select>
+        <button name="do" value="copy" class="small" title="复制成草稿，不选栏目就留在原来的栏目">复制</button>
+        <button name="do" value="move" class="small" data-confirm="把勾选的内容移到这个栏目？它们的网址会跟着变。">移动</button>
+      </span>
+      <button name="do" value="delete" class="small danger" data-confirm="删除勾选的内容？它们会进回收站，保留 {{ trash_days }} 天。">批量删除</button>
+    </form>
+    <form method="post" action="{{ url('entries', here) }}" id="sorting">{{ csrf_field() }}<button name="do" value="sort" class="small">保存排序</button></form>
+    <label class="list-per">每页 <select name="per" form="filter" data-autosubmit>{% for n in sizes %}<option value="{{ n }}"{% if n == per %} selected{% endif %}>{{ n }} 条</option>{% endfor %}</select></label>
+  </div>
+  {{ m.pager(pager, 'entries', filter) }}
+  {% else %}
+  <p class="empty-note">
+    {%- if column or q %}没有符合条件的内容。
+    {%- elseif columns %}还没有内容。点上面的「新增{{ model.name }}」添加第一条。
+    {%- else %}{{ m.no_column(model.name) }}{% endif -%}
+  </p>
+  {% endif %}
+</section>
+{% endblock %}

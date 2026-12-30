@@ -1,0 +1,40 @@
+{# 页脚：每一页的结尾，收上 header.twig 打开的标签。{link footer} 是「扩展 › 友情链接」的 footer 组，{first} 和 {last}
+   让标题和外框只在有链接时才出现。{visit:code} 是访客统计，在「配置 › 统计」开关。 #}
+</main>
+<footer class="site-footer">
+<div class="wrap footer-grid">
+<div class="footer-about">
+<p class="brand">{site:siteName}</p>
+<p>{site:tagline}</p>
+<p class="mail"><a href="mailto:{site:email}">{site:email}</a></p>
+</div>
+<nav aria-label="{label:footer.site}">
+<h2>{label:footer.site}</h2>
+<ul>
+{nav}
+<li><a href="[link]">[name]</a></li>
+{/nav}
+</ul>
+</nav>
+<nav aria-label="{label:footer.manual}">
+<h2>{label:footer.manual}</h2>
+<ul>
+{list manual start=2 num=4}
+<li><a href="[link]">[title]</a></li>
+{/list}
+</ul>
+</nav>
+{link footer}
+{first}<div><h2>{label:footer.links}</h2><ul>{/first}
+<li><a href="[link]"{if [external]} target="_blank" rel="noopener"{/if}>[name]</a></li>
+{last}</ul></div>{/last}
+{/link}
+</div>
+<div class="wrap footer-bottom">
+<p>© {page:year} {site:siteName} · {site:copyright}</p>
+<p><a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{site:icp}</a></p>
+<p><a href="http://www.mili.cc" target="_blank" rel="noopener">{label:footer.powered}</a></p>
+</div>
+</footer>
+{visit:code}</body>
+</html>

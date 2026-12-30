@@ -1,0 +1,48 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}单页{% endblock %}
+{% block actions %}{{ m.transfer_buttons('pages') }}{{ m.trash_button({of: 'pages'}, trash) }}{% endblock %}
+{% block tabs %}{{ m.pages_tabs(model) }}{% endblock %}
+{% block intro %}<p>“关于我们”“联系我们”这类只有一个页面的栏目。状态关掉，这一页和导航里的链接就从网站上去掉，内容还在这里。</p>{% endblock %}
+{% block main %}
+{% set here = {q: q, page: pager.page > 1 ? pager.page : 0}|filter(v => v) %}
+{{ m.list_lang_form(back) }}
+{{ m.content_import('pages', {}, '单页', import_open, part_size) }}
+<section class="card">
+<form method="get" class="toolbar" role="search">
+  <input type="hidden" name="r" value="pages">
+  <label>搜索 <input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="栏目名称、标题或网址名"></label>
+  <button>搜索</button>
+  {% if q %}<a class="button" href="{{ url('pages') }}">清除搜索</a>{% endif %}
+  {{ m.list_lang(list_langs, list_lang) }}
+</form>
+  {% if rows %}
+  <table class="list entries">
+    <thead><tr><th class="num">ID</th><th>栏目</th><th>标题</th><th>时间</th><th class="on">状态</th><th class="num" title="网站上的页面被打开的次数，所有语言合计">访问量</th><th><span class="sr-only">操作</span></th></tr></thead>
+    <tbody>
+    {% for c in rows %}
+    {% set on = c.page and c.page.status == 'published' %}
+    <tr{% if c.page %} id="e{{ c.page.id }}"{% endif %}>
+      <td class="num">{{ c.page ? c.page.id }}</td>
+      <td class="nowrap">{{ c.name }}{{ m.jump_mark(c) }}</td>
+      <td class="title"><div class="one-line"><span>{% if c.page %}<a href="{{ url('entry', {id: c.page.id}) }}" title="{{ c.title ?: c.name }}{% if c.route is not null %} · /{{ c.route }}{% endif %}">{{ c.title ?: c.name }}</a>{% else %}<span class="mute">还没有内容，保存一次栏目设置就有了</span>{% endif %}</span>{% if c.route is not null %}<code>/{{ c.route }}</code>{% else %}<span class="mute">不单独成页</span>{% endif %}</div></td>
+      <td class="nowrap">{% if c.page %}{{ c.page.updated_at|date('Y-m-d H:i') }}{% endif %}</td>
+      <td class="on">{% if c.page %}{{ m.flag('entry.set', here|merge({id: c.page.id, set: 'status'}), on, '显示 ' ~ c.name) }}{% endif %}</td>
+      <td class="num">{{ c.views is null ? '—' : c.views }}</td>
+      <td class="act"><span class="buttons">
+        {% if c.page and preview_url and c.route is not null %}<a class="button small" href="{{ preview_url ~ c.route }}" target="_blank" rel="noopener" title="在网站上查看" data-on="status"{% if not on %} hidden{% endif %}>查看</a>{% endif %}
+        {% if c.page %}<a class="button small" href="{{ url('entry', {id: c.page.id}) }}">编辑内容</a>{% endif %}
+        <a class="button small" href="{{ url('column', {id: c.id}) }}">栏目设置</a>
+      </span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ m.pager(pager, 'pages', {q: q}|filter(v => v)) }}
+  {% elseif q %}
+  <p class="empty-note">没有符合条件的单页。</p>
+  {% else %}
+  <p class="empty-note">还没有单页。点上面的「新增单页」建第一个，例如“关于我们”。</p>
+  {% endif %}
+</section>
+{% endblock %}

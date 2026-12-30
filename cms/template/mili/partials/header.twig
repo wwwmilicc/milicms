@@ -1,0 +1,71 @@
+{# 页头：每一页都用 {include header} 开头，用 {include footer} 结尾。<head> 里的标题、描述和分享图片取自这一页的栏目或内容；
+   某一页想自己定，就在 {include header} 前面写 {set title=…}。值是空的行自动不输出，例如没填的验证代码。 #}
+<!doctype html>
+<html lang="{lang:html_lang}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{page:title}</title>
+<meta name="description" content="{page:description}">
+<meta name="keywords" content="{page:keywords}">
+<meta name="theme-color" content="#131f3a">
+{# 允许 Google 在搜索结果和「发现」里用大图 #}
+<meta name="robots" content="max-image-preview:large">
+{# 站点信息 › 搜索引擎验证 #}
+<meta name="google-site-verification" content="{site:verify.google}">
+<meta name="msvalidate.01" content="{site:verify.bing}">
+<meta name="baidu-site-verification" content="{site:verify.baidu}">
+<link rel="canonical" href="{lang:url}">
+{lang}
+<link rel="alternate" hreflang="[hreflang]" href="[url]">
+{/lang}
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="{site:siteName}">
+<meta property="og:title" content="{page:title}">
+<meta property="og:description" content="{page:description}">
+<meta property="og:url" content="{lang:url}">
+<meta property="og:locale" content="{lang:og_locale}">
+{# 这一页没有图片、站点信息里也没有分享图片时，用模板自带的一张 #}
+<meta property="og:image" content="{page:image default='{page:base_url}/assets/img/share.png'}">
+{page:schema}
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="apple-touch-icon" href="/assets/img/mili-face.png">
+<link rel="stylesheet" href="/assets/css/site.css">
+{# 某一页自己的样式：在 {include header} 前面写 {set css='/assets/css/home.css'}，没写的页面没有这一行 #}
+<link rel="stylesheet" href="{page:css default=''}">
+<script src="/assets/js/site.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">{label:nav.skip}</a>
+<header class="site-header">
+<div class="wrap bar">
+<a class="brand" href="{lang:home}" title="{label:nav.home}">{site:siteName}</a>
+<button class="menu-toggle" type="button" aria-expanded="false" aria-controls="site-nav">{label:nav.menu}</button>
+<div class="site-nav" id="site-nav">
+{# 主菜单：后台「栏目」里在导航显示的栏目。下面还有子栏目的（soncount），鼠标停上去打开二级菜单；手机上点旁边的箭头展开 #}
+<nav aria-label="{label:nav.menu}"><ul class="menu">
+{nav}
+<li{if [soncount]} class="has-sub"{/if}><a href="[link]"{if [active]} aria-current="page"{/if}>[name]</a>
+{if [soncount]}<button class="sub-toggle" type="button" aria-expanded="false" aria-controls="sub-[scode]" aria-label="{label:nav.sub}"></button>
+<ul class="submenu" id="sub-[scode]">
+{nav [scode]}
+<li><a href="[link]"><strong>[name]</strong><span>[intro]</span></a></li>
+{/nav}
+</ul>{/if}
+</li>
+{/nav}
+</ul></nav>
+<form class="site-search" action="{search:link}" role="search">
+<input type="search" name="q" aria-label="{label:search.title}" placeholder="{label:search.placeholder}">
+<button>{label:search.button}</button>
+</form>
+{# 语言切换：打开这一页的另一种语言。只有一种语言时，样式表把它藏起来 #}
+<ul class="langs" aria-label="{label:nav.language}">
+{lang}
+<li><a href="[link]" hreflang="[hreflang]" lang="[html_lang]"{if [active]} aria-current="true"{/if}>[short]</a></li>
+{/lang}
+</ul>
+</div>
+</div>
+</header>
+<main id="main">

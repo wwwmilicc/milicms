@@ -1,0 +1,81 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% set github = 'https://github.com/wwwmilicc/milicms/' %}
+{% block title %}CMS 介绍{% endblock %}
+{% block heading %}日志{% endblock %}
+{% block tabs %}{{ m.log_tabs('about') }}{% endblock %}
+{% block main %}
+<section class="card about-cms">
+  <picture><source srcset="assets/millie-still.svg" media="(prefers-reduced-motion: reduce)"><img src="assets/millie.svg" alt="米莉" width="112" height="112"></picture>
+  <div>
+    <h2>米莉CMS <small>MILICMS {{ version }}</small></h2>
+    <p>轻量、灵活的开源网站管理系统，用来做企业展示网站和内容网站。标签清晰简洁，新手学得会，AI 也读得懂。在后台填好内容，点「生成全站」就得到一个纯静态的网站，普通的虚拟主机就能放。</p>
+    <p class="buttons"><a class="button" href="{{ github }}" target="_blank" rel="noopener">GitHub 源代码</a><a class="button" href="http://www.mili.cc" target="_blank" rel="noopener">官方网站</a><a class="button" href="{{ url('help') }}" target="_blank" rel="noopener">开发手册</a></p>
+  </div>
+</section>
+<section class="card about-story">
+  <div>
+    <h2>作者的话</h2>
+    <p>我在 IT 行业做了 17 年。2010 年第一次接触 ASPCMS，从那时起心里就有一个执念：有一天，也要做一款属于自己的 CMS，轻量、灵活。</p>
+    <p>这个念头一直没有放下。如今 AI 也能动手做网站了，我希望这套系统不只人用着顺手，AI 也读得懂、写得对，用 AI 制作内容网站更方便；后台、标签和模板都是现成的，大家不必再重复造轮子。</p>
+    <p>感谢克劳德小姐（Claude）的支持，让我今天有机会实现这个梦想。</p>
+    <p>为了纪念我的比熊犬米莉，这套系统取名「米莉CMS」，并在 GitHub 上开源。希望它也像这只可爱的比熊一样：亲和优雅，简单易用。</p>
+    <p>代表米莉，感谢您的支持和赞助。</p>
+    <p class="about-sign">米莉CMS 作者，2026 年 12 月</p>
+  </div>
+  <figure><img src="assets/mili-wx.png" alt="微信支付打赏二维码" width="200" height="272"><figcaption>微信扫码赞助，给米莉买狗粮</figcaption></figure>
+</section>
+<section class="card">
+  <h2>开源许可证：Apache License 2.0</h2>
+  <p>米莉CMS 自己的代码以 Apache 许可证 2.0 版开源。下面是简要说明，以英文的许可证全文为准。</p>
+  <div class="about-terms">
+    <div>
+      <h3>可以</h3>
+      <ul>
+        <li>免费使用，个人、公司和商业网站都可以</li>
+        <li>修改代码，做成自己的版本</li>
+        <li>复制和分发，也可以放进自己的产品里</li>
+      </ul>
+    </div>
+    <div>
+      <h3>把程序交给别人时，要做到</h3>
+      <ul>
+        <li>附上 LICENSE.txt（许可证全文）和 NOTICE.txt（来源说明）</li>
+        <li>保留原有的版权和来源声明</li>
+        <li>改过的文件，注明改过</li>
+      </ul>
+    </div>
+    <div>
+      <h3>不包括</h3>
+      <ul>
+        <li>「米莉CMS」「MILICMS」名称和标志的使用权，说明来源时除外</li>
+        <li>担保：程序按现状提供，使用的风险由使用者自己承担</li>
+      </ul>
+    </div>
+  </div>
+  <p>只用它来做网站、不把程序交给别人，第二栏的要求就不适用。</p>
+</section>
+<details class="card">
+  <summary><h2>许可证全文</h2></summary>
+  {% if license %}<pre class="about-license" lang="en" tabindex="0">{{ license }}</pre>
+  {% else %}<p>网站根目录里没有 LICENSE.txt，请重新上传它。</p>{% endif %}
+  <p><a href="https://www.apache.org/licenses/LICENSE-2.0" target="_blank" rel="noopener">Apache 官方网站上的全文</a></p>
+</details>
+<details class="card">
+  <summary><h2>附带的开源组件</h2></summary>
+  <p>下面这些组件不是米莉CMS 的代码，各自保留原来的许可证。</p>
+  <table class="list">
+    <thead><tr><th scope="col">组件</th><th scope="col">用途</th><th scope="col">许可证</th></tr></thead>
+    <tbody>
+      <tr><td>TinyMCE</td><td>后台的正文编辑器</td><td>GPL-2.0-or-later</td></tr>
+      <tr><td>HTML Purifier</td><td>清理编辑器里的网页代码</td><td>LGPL-2.1-or-later</td></tr>
+      <tr><td>Twig</td><td>模板的语法</td><td>BSD-3-Clause</td></tr>
+      <tr><td>Symfony Polyfill, Deprecation Contracts</td><td>Twig 要用到</td><td>MIT</td></tr>
+      <tr><td>Composer</td><td>载入上面的组件</td><td>MIT</td></tr>
+      <tr><td>Cormorant Garamond, Font Awesome 4.7</td><td>字体和图标</td><td>OFL-1.1</td></tr>
+      <tr><td>PHP</td><td>MILICMS 调试器里自带</td><td>PHP License 3.01</td></tr>
+    </tbody>
+  </table>
+  <p class="hint">TinyMCE 用的是 GPL：要把改过的程序闭源发布，先换掉它，或者向 Tiny 公司购买商业许可。</p>
+</details>
+{% endblock %}

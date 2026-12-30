@@ -1,0 +1,22 @@
+{# 后台「扩展 › 自定义表单」里的一个表单，按代号取：{include message-form code=message}。提交到「扩展 › 表单留言」的接收地址
+   {site:formUrl}；没填时经 FormSubmit 发到网站的邮箱。site.js 在页面上发送并说明结果，没有脚本时由浏览器提交。
+   _honey 是给机器人的陷阱，真人看不到；.form-code 是验证码，在「扩展 › 表单留言」里关掉就不出现。 #}
+<form class="message-form" id="form-{page:code}" method="POST" {if {site:formUrl}}action="{site:formUrl}" data-endpoint="{site:formUrl}"{else}action="https://formsubmit.co/{site:formsubmitId default='{site:email}'}" data-endpoint="https://formsubmit.co/ajax/{site:formsubmitId default='{site:email}'}"{/if} data-success="{label:form.success}" data-error="{label:form.error}" data-code-error="{label:form.code.error}" data-mail="{site:email}">
+<input type="hidden" name="_form" value="{page:code}">
+<input type="hidden" name="_lang" value="{lang:code}">
+<input type="hidden" name="_page" value="{lang:url}">
+<input class="hp" name="_honey" tabindex="-1" autocomplete="off" aria-hidden="true">
+{form {page:code}}
+<p><label for="form-{page:code}-[key]">[label]{if ![required]} <span>{label:form.optional}</span>{/if}</label>
+{if [type]='textarea'}<textarea id="form-{page:code}-[key]" name="[key]" rows="6" maxlength="5000"{if [required]} required{/if}></textarea>{else}<input id="form-{page:code}-[key]" name="[key]" type="[type]" maxlength="{if [type]='tel'}40{else}200{/if}"{if [required]} required{/if}>{/if}</p>
+{/form}
+{if {site:formUrl}}<div class="form-code" hidden>
+<input type="hidden" name="_token">
+<label for="form-{page:code}-code">{label:form.code} <span>{label:form.code.hint}</span></label>
+<input id="form-{page:code}-code" name="_code" inputmode="numeric" autocomplete="off" maxlength="5">
+<button type="button" data-alt="{label:form.code.image}"></button>
+</div>{/if}
+<p><button class="btn" data-sending="{label:form.sending}">{label:form.submit}</button></p>
+<p class="form-status" role="status" hidden></p>
+<p class="form-note">{label:form.privacy}</p>
+</form>

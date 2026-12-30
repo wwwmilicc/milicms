@@ -1,0 +1,31 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}自定义表单{% endblock %}
+{% block heading %}扩展{% endblock %}
+{% block actions %}<a class="button primary" href="{{ url('form') }}">{{ m.icon('plus') }}新增表单</a>{% endblock %}
+{% block tabs %}{{ m.extend_tabs('forms', allowed) }}{% endblock %}
+{% block intro %}<p>网站模板里写 <code>{include custom-form code=代号}</code> 就显示这个表单，访客提交的内容存进「表单留言」。模板正在用的表单不能删除。</p>{% endblock %}
+{% block main %}
+<section class="card">
+  {% if rows %}
+  <table class="list">
+    <thead><tr><th>名称</th><th>代号</th><th class="num">字段</th><th class="num">留言</th><th>网站上</th><th><span class="sr-only">操作</span></th></tr></thead>
+    <tbody>
+    {% for f in rows %}
+    <tr>
+      <td><a href="{{ url('form', {id: f.id}) }}">{{ f.name }}</a></td>
+      <td><code>{{ f.code }}</code></td>
+      <td class="num">{{ f.fields }}</td>
+      <td class="num">{% if counts[f.code] ?? 0 %}<a href="{{ url('messages', {form: f.code}) }}">{{ counts[f.code] }}</a>{% else %}0{% endif %}</td>
+      <td>{% if f.code in used %}<span class="badge ok">模板在用</span>{% else %}<span class="badge off">没有用</span>{% endif %}</td>
+      <td class="act"><span class="buttons"><a class="button small" href="{{ url('form', {id: f.id}) }}">修改</a>{% if f.code not in used %}{{ m.post('form.delete', {id: f.id, page: pager.page}, '删除', '删除表单 ' ~ f.name ~ '？它的字段一起删除。', 'small danger') }}{% endif %}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty-note">还没有表单。点右上角的「新增表单」建第一个。</p>
+  {% endif %}
+  {{ m.pager(pager, 'forms') }}
+</section>
+{% endblock %}

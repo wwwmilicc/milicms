@@ -1,0 +1,141 @@
+{# 标签演示：左边是写法，右边是真的输出。{set out}…{/set} 把一段的输出存起来，再用 Twig 的 |e 当成文字显示。
+   标签做不到的地方，同一个文件里可以直接写 Twig，这里就是一个例子。 #}
+<section class="block alt" id="tags">
+<div class="wrap">
+<header class="section-head">
+<h2>{label:home.tags.title}</h2>
+<p>{label:home.tags.text}</p>
+</header>
+
+<div class="tabs demo" data-tabs>
+<div class="pills" role="tablist" aria-label="{label:home.tags.nav}">
+<button type="button" role="tab" id="t-tag1" aria-controls="tag1" aria-selected="true">{label:home.tag1.name}</button>
+<button type="button" role="tab" id="t-tag2" aria-controls="tag2" aria-selected="false">{label:home.tag2.name}</button>
+<button type="button" role="tab" id="t-tag3" aria-controls="tag3" aria-selected="false">{label:home.tag3.name}</button>
+<button type="button" role="tab" id="t-tag4" aria-controls="tag4" aria-selected="false">{label:home.tag4.name}</button>
+<button type="button" role="tab" id="t-tag5" aria-controls="tag5" aria-selected="false">{label:home.tag5.name}</button>
+<button type="button" role="tab" id="t-tag6" aria-controls="tag6" aria-selected="false">{label:home.tag6.name}</button>
+</div>
+
+<div class="io" role="tabpanel" id="tag1" aria-labelledby="t-tag1">
+{set out}
+<ul>
+{list manual num=3}
+<li><a href="[link]">[title]</a></li>
+{/list}
+</ul>
+{/set}
+<div><h3>{label:home.tags.src}</h3>
+<pre class="code">&lt;ul&gt;
+<b>&#123;list manual num=3&#125;</b>
+&lt;li&gt;&lt;a href="<b>&#91;link&#93;</b>"&gt;<b>&#91;title&#93;</b>&lt;/a&gt;&lt;/li&gt;
+<b>&#123;/list&#125;</b>
+&lt;/ul&gt;</pre></div>
+<div><h3>{label:home.tags.out}</h3>
+<pre class="code out">{{ out|trim|e('site_html') }}</pre></div>
+<p>{label:home.tag1.text}</p>
+</div>
+
+<div class="io" role="tabpanel" id="tag2" aria-labelledby="t-tag2">
+{set out}
+{list manual num=3}
+<li{if [i]=1} class="first"{elseif [i]=3} class="last"{/if}>[title]</li>
+{/list}
+{/set}
+<div><h3>{label:home.tags.src}</h3>
+<pre class="code"><b>&#123;list manual num=3&#125;</b>
+&lt;li<b>&#123;if &#91;i&#93;=1&#125;</b> class="first"<b>&#123;elseif &#91;i&#93;=3&#125;</b> class="last"<b>&#123;/if&#125;</b>&gt;<b>&#91;title&#93;</b>&lt;/li&gt;
+<b>&#123;/list&#125;</b></pre></div>
+<div><h3>{label:home.tags.out}</h3>
+<pre class="code out">{{ out|trim|e('site_html') }}</pre></div>
+<p>{label:home.tag2.text}</p>
+</div>
+
+<div class="io" role="tabpanel" id="tag3" aria-labelledby="t-tag3">
+{set out}
+{nav}
+<a href="[link]"{if [soncount]} class="more"{/if}>[name]</a>
+{/nav}
+{/set}
+<div><h3>{label:home.tags.src}</h3>
+<pre class="code"><b>&#123;nav&#125;</b>
+&lt;a href="<b>&#91;link&#93;</b>"<b>&#123;if &#91;soncount&#93;&#125;</b> class="more"<b>&#123;/if&#125;</b>&gt;<b>&#91;name&#93;</b>&lt;/a&gt;
+<b>&#123;/nav&#125;</b></pre></div>
+<div><h3>{label:home.tags.out}</h3>
+<pre class="code out">{{ out|trim|e('site_html') }}</pre></div>
+<p>{label:home.tag3.text}</p>
+</div>
+
+<div class="io" role="tabpanel" id="tag4" aria-labelledby="t-tag4">
+{set out}
+{lang}
+<a href="[link]" hreflang="[hreflang]">[name]</a>
+{/lang}
+{/set}
+<div><h3>{label:home.tags.src}</h3>
+<pre class="code"><b>&#123;lang&#125;</b>
+&lt;a href="<b>&#91;link&#93;</b>" hreflang="<b>&#91;hreflang&#93;</b>"&gt;<b>&#91;name&#93;</b>&lt;/a&gt;
+<b>&#123;/lang&#125;</b></pre></div>
+<div><h3>{label:home.tags.out}</h3>
+<pre class="code out">{{ out|trim|e('site_html') }}</pre></div>
+<p>{label:home.tag4.text}</p>
+</div>
+
+<div class="io" role="tabpanel" id="tag5" aria-labelledby="t-tag5">
+{set out}
+{list cases order=date num=1}
+<time>[date style=Y.m.d]</time>
+<p>[summary len=24]</p>
+{else}
+<p>{label:common.soon}</p>
+{/list}
+{/set}
+<div><h3>{label:home.tags.src}</h3>
+<pre class="code"><b>&#123;list cases order=date num=1&#125;</b>
+&lt;time&gt;<b>&#91;date style=Y.m.d&#93;</b>&lt;/time&gt;
+&lt;p&gt;<b>&#91;summary len=24&#93;</b>&lt;/p&gt;
+<b>&#123;/list&#125;</b></pre></div>
+<div><h3>{label:home.tags.out}</h3>
+<pre class="code out">{{ out|trim|e('site_html') }}</pre></div>
+<p>{label:home.tag5.text}</p>
+</div>
+
+<div class="io" role="tabpanel" id="tag6" aria-labelledby="t-tag6">
+{set out}
+<p>© {page:year} {site:siteName}</p>
+<p>{site:tagline}</p>
+<p>{label:footer.powered}, v{milicms:version}</p>
+{/set}
+<div><h3>{label:home.tags.src}</h3>
+<pre class="code">&lt;p&gt;© <b>&#123;page:year&#125;</b> <b>&#123;site:siteName&#125;</b>&lt;/p&gt;
+&lt;p&gt;<b>&#123;site:tagline&#125;</b>&lt;/p&gt;
+&lt;p&gt;<b>&#123;label:footer.powered&#125;</b>, v<b>&#123;milicms:version&#125;</b>&lt;/p&gt;</pre></div>
+<div><h3>{label:home.tags.out}</h3>
+<pre class="code out">{{ out|trim|e('site_html') }}</pre></div>
+<p>{label:home.tag6.text}</p>
+</div>
+</div>
+
+{# 空的自动不输出：勾选和右边的结果只用样式表联动（home.css 的 :has），不用脚本 #}
+<div class="empty">
+<div class="copy">
+<h3>{label:home.empty.title}</h3>
+<p>{label:home.empty.text}</p>
+<fieldset>
+<legend>{label:home.empty.pick}</legend>
+<label><input type="checkbox" id="has-fax"> {label:home.empty.fax}</label>
+<label><input type="checkbox" id="has-phone" checked> {label:home.empty.phone}</label>
+<label><input type="checkbox" id="has-icp"> {label:home.empty.icp}</label>
+<label><input type="checkbox" id="has-links"> {label:home.empty.links}</label>
+</fieldset>
+</div>
+<div class="empty-io">
+<pre class="code">&lt;p&gt;{label:home.empty.fax}: <b>&#123;site:fax&#125;</b>&lt;/p&gt;
+&lt;a href="<b>&#123;site:phone|tel_link&#125;</b>"&gt;<b>&#123;site:phone&#125;</b>&lt;/a&gt;
+&lt;a href="https://beian.miit.gov.cn/"&gt;<b>&#123;site:icp&#125;</b>&lt;/a&gt;
+&lt;ul&gt;<b>&#123;link footer&#125;</b>&lt;li&gt;…&lt;/li&gt;<b>&#123;/link&#125;</b>&lt;/ul&gt;</pre>
+<pre class="code out"><span class="if-fax">&lt;p&gt;{label:home.empty.fax}: 010 0000 0001&lt;/p&gt;</span><span class="if-phone">&lt;a href="tel:01000000000"&gt;010 0000 0000&lt;/a&gt;</span><span class="if-icp">&lt;a href="https://beian.miit.gov.cn/"&gt;ICP 00000000&lt;/a&gt;</span><span class="if-links">&lt;ul&gt;&lt;li&gt;…&lt;/li&gt;&lt;/ul&gt;</span><span class="if-none">{label:home.empty.none}</span></pre>
+</div>
+</div>
+</div>
+</section>

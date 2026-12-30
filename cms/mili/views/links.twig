@@ -1,0 +1,31 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}友情链接{% endblock %}
+{% block heading %}扩展{% endblock %}
+{% block actions %}<a class="button primary" href="{{ url('link') }}">{{ m.icon('plus') }}新增链接</a>{% endblock %}
+{% block tabs %}{{ m.extend_tabs('links', allowed) }}{% endblock %}
+{% block intro %}<p>网站模板一般在页脚列出 <code>footer</code> 组的链接，没有链接就不显示这一栏。模板里写 <code>{% verbatim %}links('分组'){% endverbatim %}</code> 取出一组。</p>{% endblock %}
+{% block main %}
+<section class="card">
+  {% if rows %}
+  <table class="list">
+    <thead><tr><th>名称</th><th>分组</th><th>网址</th><th>Logo</th><th>顺序</th><th><span class="sr-only">操作</span></th></tr></thead>
+    <tbody>
+    {% for l in rows %}
+    <tr>
+      <td><a href="{{ url('link', {id: l.id}) }}">{{ l.name }}</a></td>
+      <td><code>{{ l.grp }}</code></td>
+      <td>{{ l.url }}</td>
+      <td>{% if l.media_id %}<img class="thumb" src="{{ url('media', {id: l.media_id}) }}" alt="" width="96" height="60" loading="lazy">{% else %}—{% endif %}</td>
+      <td class="nowrap">{{ m.updown('link.move', {id: l.id, page: pager.page}, l.first, l.last) }}</td>
+      <td class="act"><span class="buttons"><a class="button small" href="{{ url('link', {id: l.id}) }}">修改</a>{{ m.post('link.delete', {id: l.id, page: pager.page}, '删除', '删除友情链接 ' ~ l.name ~ '？', 'small danger') }}</span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {% else %}
+  <p class="empty-note">还没有友情链接。点右上角的「新增链接」添加第一个。</p>
+  {% endif %}
+  {{ m.pager(pager, 'links') }}
+</section>
+{% endblock %}

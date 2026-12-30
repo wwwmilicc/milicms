@@ -1,0 +1,28 @@
+# The pictures and attachments uploaded in the admin, in media/. The pages load them from here, html/ has no copy.
+# Nothing here runs, and nothing else is sent, whatever is put here.
+# The rules of the .htaccess beside this folder say the same: this one is for a host that reads no rewrite rules.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
+<FilesMatch "(?i)^(?!\.|.*\.(php\d*|pht|phtml|phar|phps|cgi|pl|py|sh|asp|aspx|jsp)\.).+\.(webp|jpe?g|png|pdf|docx?|xlsx?|pptx?|zip)$">
+  <IfModule mod_authz_core.c>
+    Require all granted
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+  </IfModule>
+</FilesMatch>
+
+# Older servers do not know this file type: then photos may not load.
+AddType image/webp .webp
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>

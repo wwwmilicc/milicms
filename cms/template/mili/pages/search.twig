@@ -1,0 +1,20 @@
+{# 站内搜索：有这个文件，每种语言就有一个搜索页。{search:index} 是搜索用的索引，{search:script} 是搜索的脚本：它把找到的
+   页面写进 [data-search-results]，把几条写进 [data-search-count]（data-some 里的 {n} 是条数，一条也没有时用 data-none）。 #}
+{set name={label:search.title}}
+{include header}
+<section class="page-head">
+<div class="wrap narrow">
+<h1>{page:name}</h1>
+<form class="search" data-search action="{search:link}" role="search">
+<input type="search" name="q" aria-label="{label:search.title}" placeholder="{label:search.placeholder}">
+<button class="btn">{label:search.button}</button>
+</form>
+</div>
+</section>
+<div class="wrap page-body narrow">
+<p class="lead" data-search-count data-none="{label:search.none}" data-some="{label:search.some}"></p>
+<ul class="results" data-search-results></ul>
+</div>
+<script src="{search:index}" defer></script>
+<script src="{search:script}" defer></script>
+{include footer}

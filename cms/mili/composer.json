@@ -1,0 +1,17 @@
+{
+    "name": "maisom/cms",
+    "description": "MAISOM site: content in SQLite, Twig templates, one-click static site generator",
+    "type": "project",
+    "license": "Apache-2.0",
+    "require": {
+        "php": ">=8.2",
+        "ext-mbstring": "*",
+        "ext-pdo_sqlite": "*",
+        "ezyang/htmlpurifier": "^4.18",
+        "twig/twig": "^3.0"
+    },
+    "config": {
+        "platform": { "php": "8.2.0" },
+        "sort-packages": true
+    }
+}

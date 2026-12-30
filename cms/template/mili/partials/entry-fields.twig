@@ -1,0 +1,23 @@
+{# 一条内容（或一个单页）填了的全部字段，哪种模型都能用：先是图片，再是大段文字（在后台有名称的带小标题），最后是短的
+   项目排成表格。没填的自动不输出，所以给模型加一个字段，模板不用改。 #}
+<div class="shots">
+{pics}
+<a href="[src]"><img src="[src]" alt="" {lazy}></a>
+{/pics}
+</div>
+{field type=textarea,richtext filled}
+<section class="prose">
+<h2>[label]</h2>
+{# 图文保存时已经过滤过，照原样输出；多行文本用 |nl2br 换行 #}
+{if [type]='richtext'}
+[value]
+{else}
+<p class="summary">[value|nl2br]</p>
+{/if}
+</section>
+{/field}
+<table class="values"><tbody>
+{field type=text,number,date,url,select filled}
+<tr><th scope="row">[label]</th><td>{if [type]='url'}<a href="[value]">[value]</a>{else}[value]{/if}</td></tr>
+{/field}
+</tbody></table>

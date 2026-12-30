@@ -1,0 +1,13 @@
+{# The generic single page, such as About us: the section is the page; its content is shown as an entry's fields
+   (partials/entry-fields.twig). Its name is the content's title, else the section's name. An entry can choose it too
+   (页面模板 on its edit page): a plain page of its title and fields, without the intro of its section. #}
+{include header}
+<article class="wrap">
+{include breadcrumb}
+<h1>{page:name}</h1>
+{if {content:link}='' || {content:link}={sort:link}}
+<p class="intro">{sort:intro}</p>
+{/if}
+{include entry-fields}
+</article>
+{include footer}

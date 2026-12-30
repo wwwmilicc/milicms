@@ -1,0 +1,31 @@
+# Of the templates only the files the pages show are reached by URL: the styles, scripts, pictures and fonts in the assets/ of
+# each. The pages load them from here, html/ has no copy. The rest (.twig, theme.json) is read by the generator only.
+# The rules of the .htaccess beside this folder say the same: this one is for a host that reads no rewrite rules.
+<IfModule mod_authz_core.c>
+  Require all denied
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Deny from all
+</IfModule>
+<FilesMatch "(?i)^(?!\.|.*\.(php\d*|pht|phtml|phar|phps|cgi|pl|py|sh|asp|aspx|jsp)\.).+\.(css|js|html|xml|txt|png|jpe?g|webp|gif|ico|woff2?|ttf|otf|eot|pdf|docx?|xlsx?|pptx?|zip)$">
+  <IfModule mod_authz_core.c>
+    Require all granted
+  </IfModule>
+  <IfModule !mod_authz_core.c>
+    Order allow,deny
+    Allow from all
+  </IfModule>
+</FilesMatch>
+
+# Older servers do not know these file types, and some send GBK by default: then photos and fonts may not load and Chinese
+# text is garbled.
+AddCharset UTF-8 .css .js .xml .txt .html
+AddType image/webp .webp
+AddType font/woff2 .woff2
+
+ErrorDocument 404 /404.html
+
+<IfModule mod_headers.c>
+  Header always set X-Content-Type-Options "nosniff"
+</IfModule>

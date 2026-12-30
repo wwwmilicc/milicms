@@ -1,0 +1,16 @@
+{
+    "nav.skip": "跳到正文",
+    "nav.menu": "菜单",
+    "nav.language": "语言",
+    "nav.breadcrumb": "当前位置",
+    "nav.home": "首页",
+    "common.soon": "这里还没有内容。",
+    "search.title": "搜索",
+    "search.placeholder": "搜索本站",
+    "search.button": "搜索",
+    "search.none": "没有找到。",
+    "search.some": "找到 {n} 个页面。",
+    "page.nav": "分页",
+    "page.prev": "上一页",
+    "page.next": "下一页"
+}

@@ -1,0 +1,15 @@
+{# The end of every page: closes what header.twig opened. The links are those of the group footer
+   (扩展 › 友情链接); the copyright line and the ICP number (备案号) are from the 站点信息 page. What is empty is left
+   out by itself: the list without links, the ICP link without a number. {visit:code} reports the visit of the page to
+   配置 › 统计, and prints nothing while its address is empty. #}
+</main>
+<footer class="site-footer"><div class="wrap">
+<p>© {page:year} {site:company} {site:copyright} <a href="https://beian.miit.gov.cn/" target="_blank" rel="noopener">{site:icp}</a></p>
+<ul class="links">
+{link footer}
+<li><a href="[link]"{if [external]} target="_blank" rel="noopener"{/if}>[name]</a></li>
+{/link}
+</ul>
+</div></footer>
+{visit:code}</body>
+</html>

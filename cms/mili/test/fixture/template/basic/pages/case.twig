@@ -1,0 +1,11 @@
+{# The page of a case (the Item template of the model case, 案例): its title and date, its photos and the other fields
+   that are filled in (partials/entry-fields.twig), then a link back to all the cases. #}
+{include header}
+<article class="wrap">
+{include breadcrumb}
+<h1>{content:title}</h1>
+<p class="intro">{content:date}</p>
+{include entry-fields}
+<p><a href="{sort:link}">{sort:name}</a></p>
+</article>
+{include footer}

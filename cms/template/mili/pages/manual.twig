@@ -1,0 +1,21 @@
+{# 开发手册的目录：全部章节，按后台的顺序。章节由 mili/tools/manual.php 从后台的「开发手册」写进初始内容。 #}
+{include header}
+<section class="page-head">
+<div class="wrap narrow">
+{include breadcrumb}
+<h1>{sort:name}</h1>
+<p class="lead">{sort:intro}</p>
+{include millie pose=think}
+</div>
+</section>
+<div class="wrap page-body narrow">
+<ol class="docs">
+{list num=200}
+<li><a href="[link]"><strong>[title]</strong>
+<span>[summary]</span></a></li>
+{else}
+<li class="soon">{label:common.soon}</li>
+{/list}
+</ol>
+</div>
+{include footer}

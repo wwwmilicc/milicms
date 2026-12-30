@@ -1,0 +1,14 @@
+{# 米莉的名字，和作者的话。{content contact} 取「联系我们」那一页的内容（关于我们），没有这一页就不出现 #}
+<section class="story">
+<div class="wrap story-grid">
+<img class="story-mili" src="/assets/img/millie-still.webp" alt="{label:story.alt}" width="192" height="192" {lazy}>
+<div>
+<h2>{label:story.title}</h2>
+<p>{label:story.text}</p>
+<p class="wish">{label:story.wish}</p>
+{content contact}
+<p><a class="more" href="[link]">[title]</a></p>
+{/content}
+</div>
+</div>
+</section>

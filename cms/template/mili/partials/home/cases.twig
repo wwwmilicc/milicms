@@ -1,0 +1,12 @@
+{# 服务案例：后台有三条以上才出现，取最新的三条。{first} 和 {last} 里是列表的外框 #}
+{if {sort:rows cases} >= 3}
+{list cases order=date num=3}
+{first}<section class="block" id="cases"><div class="wrap"><header class="section-head"><h2><a href="{sort:link cases}">{sort:name cases}</a></h2></header><ul class="cards">{/first}
+<li class="card">
+<img class="shot" src="[cover]" alt="" {lazy}>
+<h3><a href="[link]">[title]</a></h3>
+<p>[summary len=80]</p>
+</li>
+{last}</ul></div></section>{/last}
+{/list}
+{/if}

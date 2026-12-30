@@ -1,0 +1,66 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}基础配置{% endblock %}
+{% block heading %}配置{% endblock %}
+{% block tabs %}{{ m.config_tabs('config') }}{% endblock %}
+{% block intro %}<p>后台自己的设置，不改变网站的样子。</p>{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。什么都没有保存。</p>{% endif %}
+<form method="post" action="{{ url('config') }}" class="card" data-guard>
+  {{ csrf_field() }}
+  <section class="part">
+    <header><h2>界面和语言</h2>
+      <p class="hint">所有账号默认的界面、配色和语言。每个账号可以点右上角的小图标给自己另选。</p></header>
+    <div>
+    <fieldset>
+      <legend>后台界面</legend>
+      <div class="picks">
+        {% for k, label in themes %}
+        <label class="pick"><input type="radio" name="theme" value="{{ k }}"{% if form.theme == k %} checked{% endif %}>
+          <span class="mock mock-{{ k }}" aria-hidden="true"><i></i><b></b></span><span class="pick-name">{{ label|tr }}</span></label>
+        {% endfor %}
+      </div>
+      {{ m.error(errors, 'theme') }}
+    </fieldset>
+    <fieldset>
+      <legend>配色</legend>
+      <div class="picks accents">
+        {% for k, label in accents %}
+        <label class="pick"><input type="radio" name="accent" value="{{ k }}"{% if form.accent == k %} checked{% endif %}>
+          <span class="mock" data-accent="{{ k }}" aria-hidden="true"><i></i><b></b></span><span class="pick-name">{{ label|tr }}</span></label>
+        {% endfor %}
+      </div>
+      <small>菜单、按钮和链接的颜色，浅色和深色界面都用它。</small>
+      {{ m.error(errors, 'accent') }}
+    </fieldset>
+    <fieldset>
+      <legend>系统语言</legend>
+      <div class="picks">
+        {% for k, label in langs %}
+        <label class="pick"><input type="radio" name="lang" value="{{ k }}"{% if form.lang == k %} checked{% endif %}>
+          <span class="pick-name" lang="{{ k == 'en' ? 'en' : 'zh-CN' }}">{{ label }}</span></label>
+        {% endfor %}
+      </div>
+      <small>后台用哪种语言。网站的语言在「网站 › 站点 › 语言」里设置。</small>
+      {{ m.error(errors, 'lang') }}
+    </fieldset>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>保存以后</h2></header>
+    <div>
+    <label class="check"><input type="checkbox" name="auto_build" value="1"{% if form.auto_build %} checked{% endif %}> 保存以后自动生成网站</label>
+    <p class="hint">平时不勾选：保存很快，改好几处以后点一次顶部的「生成全站」，改过的页面一起更新到网站。勾选后，每次保存都更新网站，保存会慢几秒。</p>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>百度主动推送</h2></header>
+    <div>
+    <label>接口调用地址 <input name="baidu_push" value="{{ form.baidu_push }}" placeholder="http://data.zz.baidu.com/urls?site=https://www.example.com&amp;token=…">
+      <small>选填。百度搜索资源平台「普通收录 › API提交」里的接口调用地址。</small>{{ m.error(errors, 'baidu_push') }}</label>
+    <p class="hint">填了以后，在正式网址的后台里生成网站时，新发布的网页自动推送给百度，结果记在「系统日志」里。</p>
+    </div>
+  </section>
+  <p class="actions"><button class="primary">保存</button></p>
+</form>
+{% endblock %}

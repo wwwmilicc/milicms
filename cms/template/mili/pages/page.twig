@@ -1,0 +1,20 @@
+{# 通用单页，例如「关于我们」：标题用内容的，没填就用栏目名称。一条内容也可以选它当页面模板，这时不显示栏目简介。
+   更新日志（网址名是 changelog 的单页）下面列出程序自己的更新日志。 #}
+{include header}
+<article>
+<section class="page-head">
+<div class="wrap narrow">
+{include breadcrumb}
+<h1>{page:name}</h1>
+{if {content:link}='' || {content:link}={sort:link}}
+<p class="lead">{sort:intro}</p>
+{/if}
+{if {sort:scode}='changelog'}{include millie pose=celebrate}{else}{include millie pose=wave}{/if}
+</div>
+</section>
+<div class="wrap page-body narrow">
+{include entry-fields}
+{if {sort:scode}='changelog'}<section class="prose">{milicms:changelog}</section>{/if}
+</div>
+</article>
+{include footer}

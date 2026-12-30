@@ -1,0 +1,45 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}模板{% endblock %}
+{% block heading %}站点{% endblock %}
+{% block actions %}{% if can_change %}<a class="button" href="{{ url('themes', {'import': 1}) }}" data-dialog="theme-import">{{ m.icon('upload') }}导入模板</a>{% endif %}{% endblock %}
+{% block tabs %}{{ m.site_tabs('themes', allowed) }}{% endblock %}
+{% block intro %}<p>网站用<code>template/</code>里的一套模板生成。换模板时先试着生成一次，成功才换。不用的模板可以删除。</p>{% endblock %}
+{% block main %}
+{% if can_change %}
+{# 导入模板 opens this over the page (admin.js); ?import=1 without script. A file bigger than part_size comes in pieces. #}
+<dialog id="theme-import" class="modal" aria-labelledby="theme-import-title"{% if import_open %} open{% endif %}>
+  <form method="post" action="{{ url('theme.import') }}" enctype="multipart/form-data" data-busy="正在导入…" data-parts="{{ part_size }}" data-parts-to="{{ url('theme.part') }}">
+    {{ csrf_field() }}
+    <h2 id="theme-import-title">导入模板</h2>
+    <label>压缩包（.zip）
+      <input type="file" name="file" accept=".zip,application/zip" required></label>
+    <p class="hint">选「导出模板」做的压缩包，或者把一套模板的文件夹压缩成 zip。它放在<code>template/</code>里自己的文件夹，已有的模板和网站都不变。模板里的脚本会在访客的浏览器里运行，只导入信得过的模板。</p>
+    <p class="buttons"><button class="primary">导入</button><button type="submit" formmethod="dialog" formnovalidate>取消</button></p>
+  </form>
+</dialog>
+{% endif %}
+<div class="cols themes">
+{% for folder, t in themes %}
+{% set used = folder == current %}
+<section class="card{{ used ? ' is-current' }}">
+  <h2>{{ t.name }}{% if used %} <span class="badge ok">正在使用</span>{% endif %}</h2>
+  <p class="hint"><code>template/{{ folder }}/</code>{% if t.version %} · 版本 {{ t.version }}{% endif %}</p>
+  {% if t.description %}<p>{{ t.description }}</p>{% endif %}
+  {% if t.problems %}
+  <p class="flash error" role="alert">这套模板还不完整，不能使用：{{ t.problems|join('；')|tr }}。</p>
+  {% elseif t.summary %}<p class="hint">自带初始内容：{{ t.summary|join('、')|tr }}。只补上网站没有的，已有的不改。</p>
+  {% endif %}
+  {% if not used and not t.problems %}
+  <form method="post" action="{{ url('theme.use') }}" class="theme-use" data-confirm="换成「{{ t.name }}」？网站会用它重新生成。">{{ csrf_field() }}<input type="hidden" name="theme" value="{{ folder }}"><button class="primary">使用这个模板</button>
+    {% if t.summary %}<label class="check"><input type="checkbox" name="starter" value="1"> 同时导入它的初始内容</label>{% endif %}</form>
+  {% endif %}
+  <div class="actions">
+    {% if t.summary and not t.problems %}<form method="post" action="{{ url('theme.starter') }}" class="inline" data-confirm="导入「{{ t.name }}」的初始内容？">{{ csrf_field() }}<input type="hidden" name="theme" value="{{ folder }}"><button{% if not used %} disabled title="先使用这个模板，才能导入它的初始内容"{% endif %}>导入初始内容</button></form>{% endif %}
+    <a class="button" href="{{ url('theme.export', {theme: folder}) }}" download>{{ m.icon('download') }}导出模板</a>
+    {% if can_change %}<form method="post" action="{{ url('theme.delete') }}" class="inline" data-confirm="删除模板「{{ t.name }}」？template/{{ folder }}/ 里的文件全部删除，不能恢复。想留一份，先点「导出模板」。">{{ csrf_field() }}<input type="hidden" name="theme" value="{{ folder }}"><button class="danger"{% if used %} disabled title="正在使用的模板不能删除"{% endif %}>{{ m.icon('trash') }}删除</button></form>{% endif %}
+  </div>
+</section>
+{% endfor %}
+</div>
+{% endblock %}

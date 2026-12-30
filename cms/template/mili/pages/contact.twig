@@ -1,0 +1,41 @@
+{# 联系我们：一个单页分两块。上面「关于我们」是打赏码和这个单页的正文（后台「内容 › 单页」），下面是留言表单（「扩展 › 自定义
+   表单」的 message，留言在「扩展 › 表单留言」里看）和其他联系方式（「站点 › 公司信息」，没填的自动不输出）。 #}
+{include header}
+<article>
+<section class="page-head">
+<div class="wrap narrow">
+{include breadcrumb}
+<h1>{page:name}</h1>
+<p class="lead">{sort:intro}</p>
+{include millie pose=listen}
+</div>
+</section>
+<div class="wrap page-body narrow">
+<section class="part" id="about">
+<h2>{label:contact.about}</h2>
+<figure class="thanks wide">
+<img src="/assets/img/mili-wx.jpg" alt="{label:donate.alt}" width="200" height="211" {lazy}>
+<figcaption><strong>{label:donate.title}</strong>{label:donate.text}</figcaption>
+</figure>
+{include entry-fields}
+</section>
+<section class="part" id="contact">
+<h2>{page:name}</h2>
+<div class="contact">
+{include message-form code=message}
+<aside class="contact-ways">
+<h3>{label:contact.ways}</h3>
+<dl>
+<div><dt>{label:contact.email}</dt><dd><a href="mailto:{site:email}">{site:email}</a></dd></div>
+<div><dt>{label:contact.phone}</dt><dd><a href="{site:phone|tel_link}">{site:phone}</a></dd></div>
+<div><dt>{label:contact.mobile}</dt><dd><a href="{site:mobile|tel_link}">{site:mobile}</a></dd></div>
+<div><dt>QQ</dt><dd>{site:qq}</dd></div>
+<div><dt>{label:contact.address}</dt><dd>{site:address}</dd></div>
+</dl>
+<figure><img src="{site:wechat}" alt="{label:contact.wechat}" width="192" height="192" {lazy}><figcaption>{label:contact.wechat}</figcaption></figure>
+</aside>
+</div>
+</section>
+</div>
+</article>
+{include footer}

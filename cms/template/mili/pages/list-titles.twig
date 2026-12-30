@@ -1,0 +1,22 @@
+{# 只有标题和日期的列表，适合公告和文件：在模型或栏目的「列表页模板」里选它。 #}
+{include header}
+<section class="page-head">
+<div class="wrap narrow">
+{include breadcrumb}
+<h1>{sort:name}</h1>
+<p class="lead">{sort:intro}</p>
+{include sections}
+{include millie pose=happy}
+</div>
+</section>
+<div class="wrap page-body narrow">
+<ul class="titles">
+{list order=date num=20 page}
+<li><a href="[link]">[title]</a><time datetime="[date]">[date]</time></li>
+{else}
+<li class="soon">{label:common.soon}</li>
+{/list}
+</ul>
+{include pagebar}
+</div>
+{include footer}

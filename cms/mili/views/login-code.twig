@@ -1,0 +1,18 @@
+{% extends 'layout.twig' %}
+{% block title %}两步验证{% endblock %}
+{% block main %}
+<form method="post" action="{{ url('login.code') }}" class="card narrow">
+  <h1>两步验证</h1>
+  {% if error %}<p class="flash error" role="alert">{{ error|tr }}</p>{% endif %}
+  <p>密码正确。打开手机上的 Google 身份验证器，输入这个网站现在的 6 位验证码。</p>
+  {{ csrf_field() }}
+  <label>验证码 <input name="code" inputmode="numeric" autocomplete="one-time-code" maxlength="9" class="code" autofocus></label>
+  <details class="recovery">
+    <summary>手机不在身边？用恢复码</summary>
+    <label>恢复码 <input name="recovery" autocomplete="off" maxlength="20" spellcheck="false">
+      <small>开启两步验证时给你的 10 个恢复码里，还没用过的一个。恢复码也没有的话，回到登录页点「忘记密码？」，用重设密钥重设密码，两步验证会一起关闭。</small></label>
+  </details>
+  <button class="primary">登录</button>
+  <p class="hint"><a href="{{ url('login') }}">返回登录</a></p>
+</form>
+{% endblock %}

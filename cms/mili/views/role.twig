@@ -1,0 +1,34 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}{{ role ? '编辑角色' : '新建角色' }}{% endblock %}
+{% block crumbs %}<a href="{{ url('users') }}">用户</a> › <a href="{{ url('roles') }}">角色</a> ›{% endblock %}
+{% block main %}
+<form method="post" action="{{ url('role', role ? {id: role.id} : {}) }}" class="card">
+  {{ csrf_field() }}
+  <section class="part">
+  <header><h2>角色</h2>
+    <p class="hint">能打开「用户」的角色等于管理员，只给信得过的人。</p></header>
+  <div>
+  <label>角色名 <input name="name" value="{{ form.name }}" required maxlength="30" autofocus></label>
+  {{ m.error(errors, 'name') }}
+  </div>
+  </section>
+  <section class="part">
+  <header><h2>能打开的菜单</h2>
+  <p class="hint">勾选一级菜单就能打开它下面全部的页面，包括以后新增的；也可以只勾选其中几个。</p>
+  <p class="hint">「列表内容」是产品、新闻、案例这些每条一个页面的内容，包括以后在「模型」里新增的。</p>
+  <p class="hint">「站点」是站点信息和公司信息；「语言和模板」是同一个菜单里右边的两个标签页，可以单独给。</p>
+  <p class="hint">「标签」是「扩展」菜单里的第一个标签页，可以单独给；「扩展」是其余的几个。</p></header>
+  <div>
+  {{ m.error(errors, 'menus') }}
+  {% for g, pages in groups %}
+  <fieldset class="role-group">
+    <legend><label class="check"><input type="checkbox" name="menus[]" value="{{ g }}" data-group="{{ g }}"{% if g in ticked %} checked{% endif %}> {{ m.menu_label(g) }}</label></legend>
+    {% for p in pages|keys %}<label class="check"><input type="checkbox" name="menus[]" value="{{ p }}" data-in="{{ g }}"{% if p in ticked %} checked{% endif %}> {{ m.menu_label(p) }}</label>{% endfor %}
+  </fieldset>
+  {% endfor %}
+  </div>
+  </section>
+  <p class="actions"><button class="primary">保存</button><a class="button" href="{{ url('roles') }}">取消</a></p>
+</form>
+{% endblock %}

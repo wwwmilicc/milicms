@@ -1,0 +1,85 @@
+# 伪静态规则 (Apache, LiteSpeed). For the whole cms/ folder in the web root of the host; needs mod_rewrite.
+# Nginx does not read this file: use mili/nginx.conf. Windows (IIS) uses web.config.
+# The site is served from html/, the pictures, styles and scripts of its pages from template/<theme>/assets/ and
+# upload/media/, where they are kept: html/ has no copy of them. The admin is the folder admin/ at /admin/: rename the folder to change the address,
+# nothing here changes. /form.php (表单留言) and /visit.php (访客统计) are those of mili/public.
+# Only rewrite rules, no Options or DirectoryIndex: some hosts answer those with error 500. If the site still does after
+# this file is uploaded, the host allows no rules: ask it for mod_rewrite, or take a host that has it. Without these rules
+# anyone could download the database.
+# Kangle, which many Chinese hosts run, reads this file its own way: of [F,L] it does the L alone, and sends the file it
+# should refuse, so F always stands without L (Apache stops there anyway); and it knows no [E=…], nor %1 in a RewriteCond.
+<IfModule mod_rewrite.c>
+  RewriteEngine On
+  # If every page is a 404 or 500 on a host that maps domains to folders its own way, take the # off the next line.
+  # RewriteBase /
+
+  # hidden files (.git, .env, .user.ini), but /.well-known/, which HTTPS certificates are issued through
+  RewriteRule (^|/)\.(?!well-known(/|$)) - [F]
+  RewriteRule ^\.well-known(/|$) - [L]
+  # the rules for Windows hosts, of no use here
+  RewriteRule (^|/)web\.config$ - [F,NC]
+  # the forms' messages and the visits the pages report
+  RewriteRule ^(visit|form)\.php$ mili/public/$1.php [L]
+  RewriteRule ^mili/public/(visit|form|closed|moved)\.php$ - [L]
+  # program, settings, data, templates: never by URL, whatever the case of the letters; of template/ and upload/ only the
+  # files a page shows: those in the assets/ of a template, and the uploaded pictures and attachments
+  RewriteRule ^(?!template/[^/]+/assets/.+\.(css|js|html|xml|txt|png|jpe?g|webp|gif|ico|woff2?|ttf|otf|eot|pdf|docx?|xlsx?|pptx?|zip)$|upload/media/.+\.(webp|jpe?g|png|pdf|docx?|xlsx?|pptx?|zip)$)(mili|okmi|template|upload)(/|$) - [F,NC]
+  # no program runs but the admin's index.php, wherever another one was put; html/ holds none
+  RewriteRule ^(?!(?!html/)[^/]+/index\.php(/|$)).*\.(php\d*|pht|phtml|phar|phps|cgi|pl|py|sh|asp|aspx|jsp)(\.|/|$) - [F,NC]
+  # the admin: a top folder with index.php, whatever its name (no dot in it: to Kangle a file beside the folders, such as
+  # a forgotten cms.zip, has an index.php too). /admin/ is that index.php, whatever the host opens a folder with; what is in
+  # its assets/ is not listed; the rest is sent. Its own .htaccess does the same, where the server reads only the nearest
+  # one: either is enough, as FTP programs may leave out a hidden file.
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.php -f
+  RewriteRule ^(?!html/)([^/.]+)/$ $1/index.php [L]
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.php -f
+  RewriteRule ^(?!html/)([^/.]+)/.+/$ - [F]
+  RewriteCond %{DOCUMENT_ROOT}/$1/index.php -f
+  RewriteRule ^(?!html/)([^/.]+)(/.*)?$ - [L]
+  # the same for hosts whose DOCUMENT_ROOT is not the folder of this file
+  RewriteCond $1|%{REQUEST_FILENAME} ^([^|]+)\|(.+)/\1(?:/|$)
+  RewriteCond %2/%1/index.php -f
+  RewriteRule ^(?!html/)([^/.]+)/$ $1/index.php [L]
+  RewriteCond $1|%{REQUEST_FILENAME} ^([^|]+)\|(.+)/\1(?:/|$)
+  RewriteCond %2/%1/index.php -f
+  RewriteRule ^(?!html/)([^/.]+)/.+/$ - [F]
+  RewriteCond $1|%{REQUEST_FILENAME} ^([^|]+)\|(.+)/\1(?:/|$)
+  RewriteCond %2/%1/index.php -f
+  RewriteRule ^(?!html/)([^/.]+)(/.*)?$ - [L]
+  # 网站状态 closed (站点信息): while html/closed.html is there, every address of the site is the closed page, with 503
+  RewriteCond %{DOCUMENT_ROOT}/html/closed.html -f
+  RewriteRule ^ mili/public/closed.php [L]
+  # (a domain bound to html/ itself reads these rules too: no address of it leads to mili/, there the pages lead to closed.html)
+  RewriteCond %{REQUEST_URI}|$0 !^(?!/+html/)[^|]*\|html/ [NC]
+  RewriteCond $1|%{REQUEST_FILENAME} ^([^|]*)\|(.+)/\1(?:/|$)
+  RewriteCond %2/html/closed.html -f
+  RewriteRule ^([^/]*)(?:/.*)?$ mili/public/closed.php [L]
+  # http to https, once the site runs there (站点信息 › HTTPS): html/https.txt is there then
+  RewriteCond %{DOCUMENT_ROOT}/html/https.txt -f
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteRule ^(?!html/|template/|upload/) mili/public/moved.php?milicms_https=1 [L]
+  RewriteCond $1|%{REQUEST_FILENAME} ^([^|]*)\|(.+)/\1(?:/|$)
+  RewriteCond %2/html/https.txt -f
+  RewriteCond %{HTTPS} !=on
+  RewriteCond %{HTTP:X-Forwarded-Proto} !https [NC]
+  RewriteCond %{REQUEST_METHOD} ^(GET|HEAD)$
+  RewriteRule ^(?!html/|template/|upload/)([^/]*)(?:/.*)?$ mili/public/moved.php?milicms_https=1 [L]
+  # an address a page had before (旧网址自动跳转): html/OLD/moved.txt says where it is now. No dot in it: to Kangle every
+  # file has a moved.txt below it.
+  RewriteCond %{DOCUMENT_ROOT}/html/$1/moved.txt -f
+  RewriteRule ^(?!html/)([a-z0-9/-]+?)/?$ mili/public/moved.php?milicms_page=$1 [QSA,L]
+  RewriteCond $1|%{REQUEST_FILENAME} ^([^/|]+)([^|]*)\|(.+)/\1(?:/|$)
+  RewriteCond %3/html/%1%2/moved.txt -f
+  RewriteRule ^(?!html/)([a-z0-9/-]+?)/?$ mili/public/moved.php?milicms_page=$1 [QSA,L]
+  # /products: to /products/, before the server would send the visitor to /html/products/
+  RewriteCond %{DOCUMENT_ROOT}/html/$1 -d
+  RewriteRule ^(?!html/)(.+[^/])$ /$1/ [R=301,L]
+  RewriteCond $1|%{REQUEST_FILENAME} ^([^/|]+)([^|]*)\|(.+)/\1(?:/|$)
+  RewriteCond %3/html/%1%2 -d
+  RewriteRule ^(?!html/)(.+[^/])$ /$1/ [R=301,L]
+  # everything else is the site; a folder is its index.html, so none is ever listed
+  RewriteRule ^(?:html/)?(.*/)?$ html/$1index.html [L]
+  RewriteRule ^(?!html/|template/|upload/)(.*)$ html/$1 [L]
+</IfModule>

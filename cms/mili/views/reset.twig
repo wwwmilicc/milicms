@@ -1,0 +1,19 @@
+{% extends 'layout.twig' %}
+{% block title %}忘记密码{% endblock %}
+{% block main %}
+<form method="post" action="{{ url('reset') }}" class="card narrow">
+  <h1>忘记密码</h1>
+  <p>用重设密钥给账号设一个新密码。密钥在服务器上，只有能打开网站文件的人才拿得到。</p>
+  {% if not has_key %}<p class="flash error" role="alert">mili/config.php 里还没有重设密钥，程序也加不进去。请让主机允许 PHP 写这个文件，再刷新这个页面，程序会自动加上。</p>{% endif %}
+  {% if error %}<p class="flash error" role="alert">{{ error|tr }}</p>{% endif %}
+  {{ csrf_field() }}
+  <label>用户名 <input name="username" value="{{ username }}" autocomplete="username" required maxlength="100"></label>
+  <label>重设密钥 <input name="reset_key" autocomplete="off" required>
+    <small>用 FTP 或主机的文件管理打开 <code>mili/config.php</code>，复制 <code>reset_key</code> 那一行引号里的内容。</small></label>
+  <label>新密码 <input type="password" name="password" autocomplete="new-password" required minlength="{{ pw.min }}">
+    <small>{{ pw.hint|tr }}不要和别的网站用同一个密码。</small></label>
+  <label>再输入一次新密码 <input type="password" name="password2" autocomplete="new-password" required minlength="{{ pw.min }}"></label>
+  <button class="primary">重设密码并登录</button>
+  <p class="hint"><a href="{{ url('login') }}">返回登录</a></p>
+</form>
+{% endblock %}

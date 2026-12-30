@@ -1,0 +1,8 @@
+# form.php (表单留言) and visit.php (访客统计). Undoes the "deny" of mili/.htaccess for this folder.
+<IfModule mod_authz_core.c>
+  Require all granted
+</IfModule>
+<IfModule !mod_authz_core.c>
+  Order allow,deny
+  Allow from all
+</IfModule>

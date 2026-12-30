@@ -1,0 +1,8 @@
+{# 分页条：放在 {list page}…{/list} 后面，只有一页时不出现。 #}
+{if {page:count} > 1}
+<nav class="pagebar" aria-label="{label:page.nav}">
+<a href="{page:pre}" rel="prev">{label:page.prev}</a>
+{page:numbar}
+<a href="{page:next}" rel="next">{label:page.next}</a>
+</nav>
+{/if}

@@ -1,0 +1,9 @@
+{% extends 'layout.twig' %}
+{% block title %}出错了{% endblock %}
+{% block main %}
+<div class="card">
+  {% if not user %}<h1>出错了</h1>{% endif %}
+  <p class="flash error">{{ message|tr }}</p>
+  <p><a href="{{ url('home') }}">回到后台首页</a></p>
+</div>
+{% endblock %}

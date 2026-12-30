@@ -1,0 +1,44 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}系统日志{% endblock %}
+{% block heading %}日志{% endblock %}
+{% block tabs %}{{ m.log_tabs('logs') }}{% endblock %}
+{% block intro %}<p>登录、修改、生成和备份都记在这里。登录失败的记录保留 90 天，其他的一直保留。</p>{% endblock %}
+{% block main %}
+{% set filter = {kind: kind, q: q}|filter(v => v) %}
+<nav class="groups" aria-label="按类别筛选">
+  <a href="{{ url('logs', q ? {q: q} : {}) }}"{% if not kind %} aria-current="page"{% endif %}>全部</a>
+  {%- for k, label in kinds %}
+  <a href="{{ url('logs', {kind: k, q: q}|filter(v => v)) }}"{% if k == kind %} aria-current="page"{% endif %}>{{ label|tr }}</a>
+  {%- endfor %}
+</nav>
+<section class="card">
+<form method="get" class="toolbar" role="search">
+  <input type="hidden" name="r" value="logs">
+  {% if kind %}<input type="hidden" name="kind" value="{{ kind }}">{% endif %}
+  <label>搜索 <input type="search" name="q" value="{{ q }}" maxlength="100" placeholder="用户名、IP 或事件里的字"></label>
+  <button>搜索</button>
+  {% if q %}<a class="button" href="{{ url('logs', kind ? {kind: kind} : {}) }}">清除搜索</a>{% endif %}
+</form>
+  {% if rows %}
+  <table class="list logs">
+    <thead><tr><th>时间</th><th>账号</th><th>类别</th><th>事件</th><th>IP</th><th>设备</th></tr></thead>
+    <tbody>
+    {% for l in rows %}
+    <tr>
+      <td class="nowrap">{{ l.created_at|date('Y-m-d H:i:s') }}</td>
+      <td>{{ l.username ?: '—' }}</td>
+      <td class="nowrap">{{ l.kind|tr }}</td>
+      <td{% if l.type in ['login_failed', 'login_blocked'] %} class="bad"{% endif %}>{{ l.message|tr }}</td>
+      <td class="nowrap">{{ l.ip ?: '—' }}</td>
+      <td class="nowrap"{% if l.agent %} title="{{ l.agent }}"{% endif %}>{{ l.device ?: (l.agent ? '其他' : '—') }}</td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ m.pager(pager, 'logs', filter) }}
+  {% else %}
+  <p class="empty-note">{{ filter ? '没有符合条件的记录。' : '还没有记录。' }}</p>
+  {% endif %}
+</section>
+{% endblock %}

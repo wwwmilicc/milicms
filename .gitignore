@@ -1,0 +1,31 @@
+# Keys and run-time data of a site: never commit
+/cms/mili/config.php
+/cms/mili/data/**
+!/cms/mili/data/**/
+!/cms/mili/data/**/index.html
+/cms/upload/media/*
+# Generated
+/cms/html/*
+/cms/*.exe
+target/
+# Local tools and junk
+.claude/
+.playwright-mcp/
+.superpowers/
+.idea/
+.vscode/
+.env
+.env.*
+*.log
+*.tmp
+*.bak
+*.swp
+Thumbs.db
+Desktop.ini
+.DS_Store
+# Internal notes; only what the program and its tests need is published
+/CLAUDE.md
+/dev/doc/*
+!/dev/doc/ICO.ico
+!/dev/doc/开发手册.md
+!/dev/doc/millie/

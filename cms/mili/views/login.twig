@@ -1,0 +1,15 @@
+{% extends 'layout.twig' %}
+{% block title %}登录{% endblock %}
+{% block main %}
+<form method="post" action="{{ url('login') }}" class="card narrow">
+  <h1>登录后台</h1>
+  {% if error %}<p class="flash error" role="alert">{{ error|tr }}</p>{% endif %}
+  {% if first %}<p>用户名 <code>{{ first }}</code>，默认密码 <code>{{ default_password }}</code>。登录后请马上修改，修改后这里不再显示。</p>{% endif %}
+  {{ csrf_field() }}
+  <label>用户名 <input name="username" value="{{ username }}" autocomplete="username" required autofocus></label>
+  <label>密码 <input type="password" name="password" autocomplete="current-password" required></label>
+  {% if moved %}<label class="check"><input type="checkbox" name="cdn" value="1"{% if cdn %} checked{% endif %}> 网站前面有 CDN，地址变了也不退出登录</label>{% endif %}
+  <button class="primary">登录</button>
+  <p class="hint"><a href="{{ url('reset') }}">忘记密码？</a></p>
+</form>
+{% endblock %}

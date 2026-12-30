@@ -1,0 +1,21 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}服务器信息{% endblock %}
+{% block heading %}日志{% endblock %}
+{% block tabs %}{{ m.log_tabs('server') }}{% endblock %}
+{% block intro %}<p>后台所在的服务器。换主机、升级 PHP 或改了设置以后，看看下面的检查是不是都通过。</p>{% endblock %}
+{% block main %}
+{% set failed = checks|filter(c => not c[1])|length %}
+<details class="card"{% if failed %} open{% endif %}>
+  <summary><h2>运行环境检查</h2><span class="{{ failed ? 'bad' : 'ok' }}">{{ failed ? '✗ ' ~ failed ~ ' 项要处理' : '✓ 全部通过' }}</span></summary>
+  <table class="list"><tbody>
+  {% for c in checks %}<tr><td>{{ c[0]|tr }}</td><td class="{{ c[1] ? 'ok' : 'bad' }}">{{ c[1] ? '✓' : '✗' }} {{ c[2]|tr }}</td></tr>{% endfor %}
+  </tbody></table>
+</details>
+<section class="card">
+  <h2>基本信息</h2>
+  <table class="list kv"><tbody>
+  {% for r in rows %}<tr><th scope="row">{{ r[0]|tr }}</th><td>{{ r[1]|tr }}</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+{% endblock %}

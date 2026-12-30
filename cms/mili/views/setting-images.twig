@@ -1,0 +1,16 @@
+{# The images of the 站点信息 or 公司信息 page: the current one, a way back to none, and an upload.
+   reset labels the way back, none says what the site shows without one. #}
+{% import 'macros.twig' as m %}
+<div class="grid images">
+  {% for key, img in images %}
+  {% set field = key|replace({'.': '_'}) %}
+  <div class="image-set">
+    <p><strong>{{ img.label|tr }}</strong>{% if img.width %} <small>（{{ img.width }}×{{ img.height }} 像素，上传后从中间裁成这个比例）</small>{% else %} <small>（按原来的比例保存，不裁剪）</small>{% endif %}</p>
+    {% if img.media %}<img class="preview" src="{{ url('media', {id: img.media}) }}" alt=""{% if img.width %} width="{{ (img.width / 4)|round }}" height="{{ (img.height / 4)|round }}"{% endif %}>
+    <label class="check"><input type="checkbox" name="reset_{{ field }}" value="1"> {{ reset }}</label>
+    {% else %}<p class="hint">{{ none }}</p>{% endif %}
+    <label>上传新图片 <input type="file" name="{{ field }}" accept="image/jpeg,image/png,image/webp"></label>
+    {{ m.error(errors, field) }}
+  </div>
+  {% endfor %}
+</div>

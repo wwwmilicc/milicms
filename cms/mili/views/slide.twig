@@ -1,0 +1,58 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}{{ slide ? '修改图片' : '新建轮播' }}{% endblock %}
+{% block crumbs %}<a href="{{ url('slides') }}">扩展</a> › <a href="{{ url('slides') }}">轮播图片</a> ›{% if slide %} <a href="{{ url('slides') }}#g-{{ slide.grp }}">轮播 {{ slide.grp }}</a> ›{% endif %}{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。什么都没有保存。</p>{% endif %}
+<form method="post" action="{{ url('slide', slide ? {id: slide.id} : {}) }}" enctype="multipart/form-data" class="card" data-guard>
+  {{ csrf_field() }}
+  {% if slide %}
+  <section class="part">
+    <header><h2>图片</h2></header>
+    <div>
+    <img class="preview" src="{{ url('media', {id: slide.media_id}) }}" alt="">
+    <label>换一张 <input type="file" name="image[]" accept="image/jpeg,image/png,image/webp">
+      <small>JPG、PNG 或 WebP。模板可能从中间裁切，主体放在中间最好。</small></label>
+    {{ m.error(errors, 'image') }}
+    <div class="grid">
+      <label>所属轮播 <input name="grp" value="{{ form.grp }}" required maxlength="30" pattern="[a-z][a-z0-9_\-]*" list="slide-groups" autocomplete="off" spellcheck="false">
+        <small>填另一个轮播的代号，这张图片就移到那个轮播的最后。</small>{{ m.error(errors, 'grp') }}</label>
+      <label>链接 <input name="link" value="{{ form.link }}" maxlength="500" placeholder="/products/ 或 https://…" spellcheck="false">
+        <small>点图片打开的地址，可以不填。本站的页面填 /products/ 这样的网址，各种语言会打开自己的那一页。</small>{{ m.error(errors, 'link') }}</label>
+    </div>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>文字</h2>
+      <p class="hint">可以都不填；填了的话，每种启用的语言都要填。</p></header>
+    <div>
+    {{ m.error(errors, 'title') }}{{ m.error(errors, 'subtitle') }}
+    <div class="tabs" data-tabs>
+    {% for l in languages %}
+    <fieldset class="lang" data-lang="{{ l.code }}">
+      <legend>{{ m.lang(l) }}</legend>
+      <label>标题 <input name="title[{{ l.code }}]" value="{{ form.title[l.code] ?? '' }}" maxlength="200"></label>
+      <label>副标题 <input name="subtitle[{{ l.code }}]" value="{{ form.subtitle[l.code] ?? '' }}" maxlength="200"></label>
+    </fieldset>
+    {% endfor %}
+    </div>
+    </div>
+  </section>
+  {% else %}
+  <section class="part">
+    <header><h2>轮播</h2></header>
+    <div>
+    {# A new slideshow is its code and first photos; texts and links are given photo by photo, with 修改 on its card. #}
+    <label>代号 <input name="grp" value="{{ form.grp }}" required maxlength="30" pattern="[a-z][a-z0-9_\-]*" placeholder="home" list="slide-groups" autocomplete="off" spellcheck="false">
+      <small>小写英文字母开头，网站模板用它找到这个轮播，首页大图一般用 home。</small>{{ m.error(errors, 'grp') }}</label>
+    <label>图片 <input type="file" name="image[]" accept="image/jpeg,image/png,image/webp" multiple required>
+      <small>可以一次选多张，按选的顺序轮流显示。一次最多 {{ max_files }} 个文件。</small>
+      <small>JPG、PNG 或 WebP。模板可能从中间裁切，主体放在中间最好。</small></label>
+    {{ m.error(errors, 'image') }}
+    </div>
+  </section>
+  {% endif %}
+  <datalist id="slide-groups">{% for g in groups %}<option value="{{ g }}">{% endfor %}</datalist>
+  <p class="actions"><button class="primary">保存</button></p>
+</form>
+{% endblock %}

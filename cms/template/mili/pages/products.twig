@@ -1,0 +1,25 @@
+{# 软件产品的栏目页（产品模型的列表页模板）：有子栏目时，每个子栏目一组；没有时，列自己的内容。列表里只放图标字和一句
+   介绍，不放图片。卡片在 partials/software.twig。 #}
+{include header}
+<section class="page-head">
+<div class="wrap">
+{include breadcrumb}
+<h1>{sort:name}</h1>
+<p class="lead">{sort:intro}</p>
+{include millie pose=work}
+</div>
+</section>
+<div class="wrap page-body">
+{sort parent={sort:scode}}
+<section class="group" id="[scode]">
+<header class="section-head">
+<h2><a href="[link]">[name]</a></h2>
+<p>[intro]</p>
+</header>
+{include software from=[scode]}
+</section>
+{else}
+{include software from={sort:scode}}
+{/sort}
+</div>
+{include footer}

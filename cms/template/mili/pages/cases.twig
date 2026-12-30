@@ -1,0 +1,26 @@
+{# 卡片列表，适合有图片的模型；案例模型的列表页模板。一行放得下几张就放几张。 #}
+{include header}
+<section class="page-head">
+<div class="wrap">
+{include breadcrumb}
+<h1>{sort:name}</h1>
+<p class="lead">{sort:intro}</p>
+{include sections}
+{include millie pose=happy}
+</div>
+</section>
+<div class="wrap page-body">
+<ul class="cards">
+{list num=12 page}
+<li class="card">
+<img class="shot" src="[cover]" alt="" {lazy}>
+<h3><a href="[link]">[title]</a></h3>
+<p>[summary]</p>
+</li>
+{else}
+<li class="soon">{label:common.soon}</li>
+{/list}
+</ul>
+{include pagebar}
+</div>
+{include footer}

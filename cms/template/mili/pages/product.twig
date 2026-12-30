@@ -1,0 +1,41 @@
+{# 一款软件（产品模型的详情页模板）：左边是图标字、名称、简介和按钮，右边一张截图，下面是卖点和联系方式。地址先看
+   「扩展 › 标签」的链接标签 download.网址名、github.网址名、cnb.网址名、source.网址名，下载地址没有标签时用内容里填的。
+   某一款想要自己的页面，新建 product-网址名.twig，程序会自动用它。 #}
+{set download={label:download.{content:slug} default={content:download}}}
+{set github={label:github.{content:slug} default=''} cnb={label:cnb.{content:slug} default=''} source={label:source.{content:slug} default=''}}
+{include header}
+<article>
+<section class="page-head">
+<div class="wrap">
+{include breadcrumb}
+<h1><span class="mark" aria-hidden="true">{content:mark}</span>{content:title}</h1>
+<p class="lead">{content:intro|nl2br}</p>
+<p class="actions">
+<a class="btn gold" href="{page:download}">{label:product.download}</a>
+<a class="btn ghost" href="{page:github}">GitHub</a>
+<a class="btn ghost" href="{page:cnb}">CNB</a>
+<a class="btn ghost" href="{page:source}">{label:product.source}</a>
+<a class="more" href="{sort:toplink}">{label:product.back}</a>
+</p>
+{include millie pose=idle}
+</div>
+</section>
+<div class="wrap page-body">
+<div class="product">
+<div class="prose points">
+{content:details}
+</div>
+<div class="product-pics">
+{pics photos num=3}
+<a href="[src]"><img src="[src]" alt="{content:title}" {lazy}></a>
+{/pics}
+</div>
+</div>
+<aside class="contact-box">
+<h2>{label:product.contact.title}</h2>
+<p>{label:product.contact.text} <a href="mailto:{site:email}">{site:email}</a></p>
+</aside>
+{include prevnext}
+</div>
+</article>
+{include footer}

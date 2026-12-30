@@ -1,0 +1,32 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}模型{% endblock %}
+{% block actions %}<a class="button primary" href="{{ url('model') }}">{{ m.icon('plus') }}新增模型</a>{% endblock %}
+{% block intro %}<p>模型规定一种内容要填哪些项目、页面用哪个模板，例如产品和新闻。栏目选一个模型，里面的内容就按它填写。单页模型的栏目本身就是一个页面。</p>{% endblock %}
+{% block main %}
+<section class="card">
+  <table class="list">
+    <thead><tr><th>模型</th><th>代号</th><th>类型</th><th>列表页模板</th><th>详情页模板</th><th class="num">字段</th><th class="num">栏目</th><th class="num">内容</th><th><span class="sr-only">操作</span></th></tr></thead>
+    <tbody>
+    {% for x in rows %}
+    <tr>
+      <td><span class="tree-name">{{ m.icon(x.kind == 'single' ? 'page' : 'layers') }}<a href="{{ url('model', {id: x.id}) }}">{{ x.name }}</a></span></td>
+      <td><code>{{ x.key }}</code></td>
+      <td class="nowrap">{{ kinds[x.kind]|tr }}</td>
+      {# A single page has one template, its page's: shown as its 详情页模板, as the page shows its content. #}
+      {% if x.kind == 'single' %}<td class="mute">—</td><td><code>{{ x.list_template ?: 'page' }}</code></td>
+      {% else %}<td><code>{{ x.list_template ?: 'list' }}</code></td><td><code>{{ x.item_template ?: 'item' }}</code></td>{% endif %}
+      <td class="num">{{ x.fields }}</td>
+      <td class="num">{{ x.columns }}</td>
+      <td class="num">{{ x.entries }}</td>
+      <td class="act"><span class="buttons">
+        <a class="button small" href="{{ url('model', {id: x.id}) }}">修改</a>
+        {% if not x.columns and not x.locked %}{{ m.post('model.delete', {id: x.id}, '删除', '删除模型 ' ~ x.name ~ ' 和它的字段？', 'small danger') }}{% endif %}
+      </span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ m.pager(pager, 'models') }}
+</section>
+{% endblock %}

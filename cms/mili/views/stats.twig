@@ -1,0 +1,66 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}访客统计{% endblock %}
+{% block heading %}配置{% endblock %}
+{% block tabs %}{{ m.config_tabs('stats') }}{% endblock %}
+{% block intro %}<p>一个 IP 一天算一个访客。每次访问的记录保留 {{ keep }} 天，每天的总数一直保留。</p>{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。什么都没有保存。</p>{% endif %}
+{{ m.visit_totals(totals) }}
+
+<div class="cols">
+<section class="card">
+  <h2>最近 30 天</h2>
+  <table class="list stat-days">
+    <thead><tr><th>日期</th><th class="num">访客</th><th class="num">浏览量</th><th class="bar-cell"><span class="sr-only">浏览量</span></th></tr></thead>
+    <tbody>
+    {% for d in chart %}<tr{% if not d.views %} class="mute"{% endif %}><td class="nowrap">{{ d.day }}</td><td class="num">{{ d.visitors }}</td><td class="num">{{ d.views }}</td><td class="bar-cell"><span class="stat-bar" style="width: {{ (d.views / top * 100)|round }}%"></span></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</section>
+<div>
+<section class="card">
+  <h2>访客从哪里来</h2>
+  {% if sources %}<table class="list"><thead><tr><th>来源网站</th><th class="num">访客</th></tr></thead><tbody>
+  {% for s in sources %}<tr><td>{{ s.source }}</td><td class="num">{{ s.visitors }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p>最近 30 天没有从别的网站来的访客：都是直接打开的，或者来自收藏夹。</p>{% endif %}
+</section>
+<section class="card">
+  <h2>打开最多的页面</h2>
+  {% if pages %}<table class="list"><thead><tr><th>页面</th><th class="num">浏览量</th><th class="num">访客</th></tr></thead><tbody>
+  {% for p in pages %}<tr><td><code>{{ p.page }}</code></td><td class="num">{{ p.views }}</td><td class="num">{{ p.visitors }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p>最近 30 天还没有访问。</p>{% endif %}
+</section>
+</div>
+</div>
+
+<section class="card">
+  <h2>访客</h2>
+  {% if people %}
+  <table class="list">
+    <thead><tr><th>最后访问</th><th>IP</th><th>来源</th><th>设备</th><th class="num">浏览量</th><th>最后打开的页面</th></tr></thead>
+    <tbody>
+    {% for v in people %}<tr><td class="nowrap">{{ v.last|date('Y-m-d H:i') }}</td><td class="nowrap">{{ v.ip }}</td><td>{{ v.source ?: '直接访问' }}</td><td>{{ v.device ?: '—' }}</td><td class="num">{{ v.views }}</td><td><code>{{ v.page }}</code></td></tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ m.pager(pager, 'stats') }}
+  {% else %}
+  <p>还没有访客。{% if not form.on %}先勾选下面的「统计访客」，保存。{% endif %}</p>
+  {% endif %}
+</section>
+
+<form method="post" action="{{ url('stats') }}" class="card" data-guard>
+  {{ csrf_field() }}
+  <section class="part">
+    <header><h2>统计设置</h2></header>
+    <div>
+    <label class="check"><input type="checkbox" name="on" value="1"{% if form.on %} checked{% endif %}> 统计访客</label>
+    <label>统计地址 <input type="url" name="url" value="{{ form.url }}" placeholder="/visit.php" maxlength="300" spellcheck="false" autocomplete="off">
+      <small>空着时，网页向网站自己的 /visit.php 报告访问。域名绑定在 html 上时，填绑定到 mili/public 的子域名加 /visit.php。模板里要有 {visit:code}。</small>{{ m.error(errors, 'url') }}</label>
+    </div>
+  </section>
+  <p class="actions"><button class="primary">保存</button></p>
+</form>
+{% endblock %}

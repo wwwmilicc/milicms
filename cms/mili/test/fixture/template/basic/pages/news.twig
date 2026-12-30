@@ -1,0 +1,10 @@
+{# 新闻详情: the page of a news entry (the Item template of the model news): its title and date, then its fields
+   (partials/entry-fields.twig). #}
+{include header}
+<article class="wrap">
+{include breadcrumb}
+<h1>{content:title}</h1>
+<p class="intro">{content:date}</p>
+{include entry-fields}
+</article>
+{include footer}

@@ -1,0 +1,8 @@
+{# Where this page is: home, the columns above it, then the page itself. Ends with a line break. #}
+<nav class="breadcrumb" aria-label="{label:category.breadcrumb}"><ol>
+{position home={label:category.home}}{if([position:active])}
+<li aria-current="page">[position:name]</li>
+{else}
+<li><a href="[position:link]">[position:name]</a></li>
+{/if}{/position}
+</ol></nav>

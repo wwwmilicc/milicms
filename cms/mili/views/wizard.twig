@@ -1,0 +1,89 @@
+{# 安全向导 (app/admin/wizard.php): opened by signing in with the initial password, and once for an administrator. Every step
+   can wait: the button at the top right, and again at the end. A role without 配置 has the step 修改密码 only. #}
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% macro state(ok) %}<span class="badge {{ ok ? 'ok' : 'draft' }}">{{ ok ? '已完成' : '还没做' }}</span>{% endmacro %}
+{% block title %}安全向导{% endblock %}
+{% block actions %}<form method="post" action="{{ url('wizard') }}">{{ csrf_field() }}<button{% if not left %} class="primary"{% endif %}>{{ left ? '稍后再说' : '完成，进入后台' }}</button></form>{% endblock %}
+{% block intro %}{% if all %}<p>花两分钟把后台锁好。每一步都可以先跳过，以后在「配置 › 安全配置」里再打开这一页。</p>{% else %}<p>先把初始密码改成自己的密码。也可以稍后再说，下次登录时再提醒。</p>{% endif %}{% endblock %}
+{% block main %}
+<section class="card" id="password">
+  <h2>修改密码 {{ _self.state(done.password) }}</h2>
+  {% if done.password %}
+  <p>现在用的是你自己设的密码。<a href="{{ url('account') }}">再改一次</a></p>
+  {% else %}
+  {% if default_password %}<p>你还在用初始密码 <code>123456</code>。谁都会先试这个密码，知道后台地址的人就能登录，请现在就改掉。</p>
+  {% else %}<p>你还在用别人给你的初始密码，请改成只有你自己知道的密码。</p>{% endif %}
+  {% if errors.password is defined %}<p class="flash error" role="alert">{{ errors.password|tr }}</p>{% endif %}
+  <form method="post" action="{{ url('account') }}" class="narrow">
+    {{ csrf_field() }}<input type="hidden" name="from" value="wizard">
+    {% if rename_user %}<label>用户名 <input name="new_username" value="{{ username }}" autocomplete="username" required maxlength="50" spellcheck="false">
+      <small>也可以换一个：admin 是别人最先试的用户名。</small></label>
+    {% else %}<input type="text" name="username" value="{{ user.username }}" autocomplete="username" hidden>{% endif %}
+    {% if ask_current %}<label>现在的密码 <input type="password" name="current" autocomplete="current-password" required></label>{% endif %}
+    <label>新密码 <input type="password" name="password" autocomplete="new-password" required minlength="{{ pw.min }}">
+      <small>{{ pw.hint|tr }}不要和别的网站用同一个密码。</small></label>
+    <label>再输入一次新密码 <input type="password" name="password2" autocomplete="new-password" required minlength="{{ pw.min }}"></label>
+    <button class="primary">修改密码</button>
+  </form>
+  {% endif %}
+</section>
+{% if all %}
+<section class="card" id="folder">
+  <h2>修改后台目录的名字 {% if done.folder is defined %}{{ _self.state(done.folder) }}{% endif %}</h2>
+  {% if folder %}
+  <p>后台现在的地址{% if address %}：<code>{{ address }}</code>{% else %}里，文件夹名是 <code>{{ folder }}</code>{% endif %}</p>
+  {% if folder_others %}<p class="flash error">网站里还有别的后台文件夹，用它们的名字也能打开后台：{{ folder_others|join('、') }}。确认用不着以后，请用 FTP 或主机的文件管理删掉。</p>{% endif %}
+  {% if errors.folder is defined %}<p class="flash error" role="alert">{{ errors.folder|tr }}</p>{% endif %}
+  <p class="hint">以后上传新版程序时，把 admin 里的文件传进改名后的文件夹，不要再传一个 admin。</p>
+  <form method="post" action="{{ url('config.folder') }}" class="narrow" data-busy="正在改名…" data-confirm="改名以后，旧的后台地址就打不开了。新地址记下来了吗？">
+    {{ csrf_field() }}
+    <label>新的文件夹名 <input name="folder" value="{{ folder_new }}" required minlength="4" maxlength="40" pattern="[a-z0-9][a-z0-9\-]{3,39}" autocomplete="off" spellcheck="false">
+      <small>文件夹名就是后台的地址。已经填好一个随机的，也可以自己起：4 到 40 个小写字母、数字或 -。改完马上收藏新地址；忘了的话，用 FTP 看网站里 mili 旁边那个有 index.php 的文件夹叫什么。</small></label>
+    <button{% if not done.folder %} class="primary"{% endif %}>改名</button>
+  </form>
+  {% else %}
+  <p>后台的域名直接绑定在后台文件夹上，地址里看不到文件夹名，不用改。要换地址，请在主机的控制面板里换一个别人猜不到的子域名。</p>
+  {% endif %}
+</section>
+<section class="card" id="db">
+  <h2>修改数据库的名字 {{ _self.state(done.db) }}</h2>
+  {% if done.db %}
+  <p>数据库已经是随机的名字，写在 <code>mili/config.php</code> 里，别人猜不到它的网址。</p>
+  {% else %}
+  <p>数据库还叫默认的 <code>site.sqlite</code>。换成随机的名字，万一主机的设置出了错，别人也猜不到它的网址。网站和后台照常使用。</p>
+  <form method="post" action="{{ url('config.db') }}" data-busy="正在改名…">{{ csrf_field() }}<input type="hidden" name="from" value="wizard"><button class="primary">随机改名</button></form>
+  {% endif %}
+</section>
+{% if done.files is defined %}
+<section class="card" id="exposed">
+  <h2>数据库和设置能不能被下载 {{ _self.state(done.files) }}</h2>
+  {% if blocked %}<p class="flash error">网页的图片和样式打不开：主机上的伪静态规则是旧的。Nginx 重新粘贴 mili/nginx.conf，Apache 重新上传根目录和 template、upload 里的 .htaccess，Windows 主机重新上传这几处的 web.config。域名绑定在 html 文件夹上的，在「站点信息」把「HTML 目录」改成「生成全量网站」，再生成一次。</p>{% endif %}
+  {% if exposed %}
+  <p class="flash error">下面的文件能用网址直接下载，任何人都能拿到你的数据。请先设置好伪静态规则：Nginx 用 mili/nginx.conf，Apache 用 .htaccess，Windows 主机用 web.config。</p>
+  <ul>{% for u in exposed %}<li><code>{{ u }}</code></li>{% endfor %}</ul>
+  {% elseif unknown %}
+  <p>有的网址没有回应，请用浏览器打开看看，应该是 403 或 404：</p>
+  <ul>{% for u in unknown %}<li><code>{{ u }}</code></li>{% endfor %}</ul>
+  {% else %}
+  <p>已经像访客一样试过：用网址下载不到数据库、设置和程序。</p>
+  {% endif %}
+  <form method="post" action="{{ url('check') }}" data-busy="正在检查…">{{ csrf_field() }}<input type="hidden" name="from" value="wizard"><button>再检查一次</button></form>
+</section>
+{% endif %}
+<section class="card" id="more">
+  <h2>还可以做的</h2>
+  <table class="list"><tbody>
+    <tr><td><strong>只让自己的 IP 打开后台</strong><br><small>你现在的 IP 是 {{ my_ip }}。IP 固定的话，填进白名单最有效；家里的宽带常常会换 IP，换了要用 FTP 改 mili/config.php 才能进来。</small></td>
+      <td class="nowrap">{{ ip_list ? '已经开启' : '没有开启' }}</td><td class="act"><a href="{{ url('config.security') }}">安全配置</a></td></tr>
+    <tr><td><strong>有人登录就发邮件给我</strong><br><small>不是自己登录的，马上就能知道。</small></td>
+      <td class="nowrap">{{ login_mail ? '已经开启' : '没有开启' }}</td><td class="act">{% if 'slides' in allowed %}<a href="{{ url('config.mail') }}">邮件通知</a>{% endif %}</td></tr>
+    {% if not local %}<tr><td><strong>用 HTTPS 打开后台</strong><br><small>不用 HTTPS 时，密码在网络上是明文。证书在主机的控制面板里申请，大多是免费的。</small></td>
+      <td class="nowrap">{{ https ? '已经开启' : '没有开启' }}</td><td class="act"></td></tr>{% endif %}
+    {% if 'backup' in allowed %}<tr><td><strong>下载一份备份</strong><br><small>放在自己的电脑上，网站出了问题能还原。</small></td>
+      <td></td><td class="act"><a href="{{ url('backup') }}">备份</a></td></tr>{% endif %}
+  </tbody></table>
+</section>
+{% endif %}
+<form method="post" action="{{ url('wizard') }}">{{ csrf_field() }}<button{% if not left %} class="primary"{% endif %}>{{ left ? '稍后再说，进入后台' : '完成，进入后台' }}</button></form>
+{% endblock %}

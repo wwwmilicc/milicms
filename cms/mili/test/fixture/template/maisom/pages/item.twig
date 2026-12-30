@@ -1,0 +1,18 @@
+{# The generic page of an entry, for any model: title and date, then its fields (partials/entry-fields.twig). Its
+   description is the start of its first plain text, else the intro of its column. #}
+{set title='{content:title} — MAISOM' description={content:summary default={sort:intro}}}
+{include header}
+<div class="page-head">
+<div class="container">
+{include breadcrumb}
+<h1 class="page-title">{content:title}</h1>
+<p class="page-intro">{content:date}</p>
+</div>
+</div>
+<div class="entry-body">
+<div class="container">
+{include entry-fields}
+</div>
+</div>
+{include oem-band}
+{include footer}

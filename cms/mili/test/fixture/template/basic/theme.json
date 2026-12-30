@@ -1,0 +1,122 @@
+{
+  "name": "Basic",
+  "version": "1.1",
+  "description": "一套简单的示例模板：首页、栏目列表页、内容详情页、案例页和单页，有中、英、法、西四种语言。新网站可以从它改起；也用它检查「换模板」和「导入初始内容」能不能用。",
+  "pages": {
+    "list": {
+      "list": {"zh":"通用列表页","en":"List page"},
+      "newslist": {"zh":"新闻列表","en":"News list"},
+      "cases": {"zh":"案例列表","en":"Cases"}
+    },
+    "item": {
+      "item": {"zh":"通用内容页","en":"Item page"},
+      "news": {"zh":"新闻","en":"News"},
+      "case": {"zh":"案例","en":"Case"}
+    },
+    "single": {
+      "page": {"zh":"通用单页","en":"Single page"}
+    }
+  },
+  "starter": {
+    "languages": [
+      {"code": "en", "name": "English", "short": "EN", "hreflang": "en", "html_lang": "en", "og_locale": "en_US", "default": true},
+      {"code": "zh", "name": "中文", "short": "中文", "hreflang": "zh-Hans", "html_lang": "zh-CN", "og_locale": "zh_CN"},
+      {"code": "fr", "name": "Français", "short": "FR", "hreflang": "fr", "html_lang": "fr", "og_locale": "fr_FR"},
+      {"code": "es", "name": "Español", "short": "ES", "hreflang": "es", "html_lang": "es", "og_locale": "es_ES"}
+    ],
+    "settings": {
+      "siteName": "Basic",
+      "siteUrl": "http://www.example.com",
+      "email": "info@example.com",
+      "whatsapp": "+10000000000",
+      "formsubmitId": "info@example.com",
+      "title.en": "Basic site",
+      "title.zh": "示例网站",
+      "title.fr": "Site de base",
+      "title.es": "Sitio básico",
+      "description.en": "A small example website: an about page, news, products and cases.",
+      "description.zh": "一个小小的示例网站：关于我们、新闻、产品和案例。",
+      "description.fr": "Un petit site d'exemple : une page À propos, des actualités, des produits et des réalisations.",
+      "description.es": "Un pequeño sitio de ejemplo: una página Sobre nosotros, noticias, productos y casos.",
+      "tagline.en": "Simple pages, easy to keep up to date.",
+      "tagline.zh": "页面简单，容易维护。",
+      "tagline.fr": "Des pages simples, faciles à tenir à jour.",
+      "tagline.es": "Páginas sencillas, fáciles de mantener al día.",
+      "copyright.en": "All rights reserved.",
+      "copyright.zh": "版权所有。",
+      "copyright.fr": "Tous droits réservés.",
+      "copyright.es": "Todos los derechos reservados.",
+      "company.name.en": "Example Co., Ltd.",
+      "company.name.zh": "示例有限公司",
+      "company.name.fr": "Société Exemple",
+      "company.name.es": "Empresa Ejemplo, S.L.",
+      "company.address.en": "1 Example Road, Example City",
+      "company.address.zh": "示例市示例路 1 号",
+      "company.address.fr": "1 rue de l'Exemple, Ville Exemple",
+      "company.address.es": "Calle del Ejemplo 1, Ciudad Ejemplo"
+    },
+    "models": [
+      {"key": "product", "list_template": "list", "item_template": "item"},
+      {
+        "key": "news", "name": "新闻", "kind": "list", "list_template": "newslist", "item_template": "news",
+        "fields": [
+          {"key": "summary", "name": "摘要", "type": "textarea"},
+          {"key": "body", "name": "正文", "type": "richtext"}
+        ]
+      },
+      {
+        "key": "case", "name": "案例", "kind": "list", "list_template": "cases", "item_template": "case",
+        "fields": [
+          {"key": "summary", "name": "摘要", "type": "textarea"},
+          {"key": "body", "name": "正文", "type": "richtext"},
+          {"key": "photos", "name": "图片", "type": "images", "help": "第一张是主图。"}
+        ]
+      }
+    ],
+    "columns": [
+      {"slug": "about", "model": "page",
+        "name": {"en": "About us", "zh": "关于我们", "fr": "À propos de nous", "es": "Sobre nosotros"},
+        "intro": {"en": "Who we are and what we do.", "zh": "我们是谁，做什么。", "fr": "Qui nous sommes et ce que nous faisons.", "es": "Quiénes somos y qué hacemos."}},
+      {"slug": "news", "model": "news",
+        "name": {"en": "News", "zh": "新闻", "fr": "Actualités", "es": "Noticias"},
+        "intro": {"en": "What is new with us.", "zh": "我们的最新消息。", "fr": "Les dernières nouvelles de chez nous.", "es": "Las últimas novedades de nuestra empresa."}},
+      {"slug": "products", "model": "product",
+        "name": {"en": "Products", "zh": "产品", "fr": "Produits", "es": "Productos"},
+        "intro": {"en": "What we make.", "zh": "我们的产品。", "fr": "Ce que nous fabriquons.", "es": "Lo que fabricamos."}},
+      {"slug": "cases", "model": "case",
+        "name": {"en": "Cases", "zh": "案例", "fr": "Réalisations", "es": "Casos"},
+        "intro": {"en": "What we have done for our customers.", "zh": "我们为客户做过的项目。", "fr": "Ce que nous avons réalisé pour nos clients.", "es": "Lo que hemos hecho para nuestros clientes."}}
+    ],
+    "entries": [
+      {"column": "about", "values": {"content": {
+        "en": "<p>We are an example company. This page is a single page: edit it in the admin under Single pages.</p>",
+        "zh": "<p>我们是一家示例公司。这是一个单页：在后台的「单页」里修改它。</p>",
+        "fr": "<p>Nous sommes une entreprise d'exemple. Cette page est une page unique : modifiez-la dans l'administration, sous « Single pages ».</p>",
+        "es": "<p>Somos una empresa de ejemplo. Esta página es una página única: edítela en la administración, en «Single pages».</p>"}}},
+      {"column": "news", "slug": "hello", "date": "2026-01-02", "values": {
+        "title": {"en": "Hello, world", "zh": "你好，世界", "fr": "Bonjour, le monde", "es": "Hola, mundo"},
+        "summary": {"en": "The first news of the example site.", "zh": "示例网站的第一条新闻。", "fr": "La première actualité du site d'exemple.", "es": "La primera noticia del sitio de ejemplo."},
+        "body": {
+          "en": "<p>News is a list: each entry has a page of its own.</p>",
+          "zh": "<p>新闻是一个列表：每一条都有自己的页面。</p>",
+          "fr": "<p>Les actualités forment une liste : chaque entrée a sa propre page.</p>",
+          "es": "<p>Las noticias son una lista: cada entrada tiene su propia página.</p>"}}},
+      {"column": "news", "slug": "second-post", "date": "2026-02-03", "values": {
+        "title": {"en": "A second post", "zh": "第二条新闻", "fr": "Un deuxième article", "es": "Una segunda noticia"},
+        "summary": {"en": "Newest first: the list is sorted by date.", "zh": "新的在前：列表按日期排序。", "fr": "Les plus récentes d'abord : la liste est triée par date.", "es": "Las más recientes primero: la lista se ordena por fecha."},
+        "body": {
+          "en": "<p>Add, edit and delete entries in the admin under News.</p>",
+          "zh": "<p>在后台的「新闻」里添加、修改和删除。</p>",
+          "fr": "<p>Ajoutez, modifiez et supprimez des entrées dans l'administration, sous « News ».</p>",
+          "es": "<p>Añada, edite y elimine entradas en la administración, en «News».</p>"}}},
+      {"column": "cases", "slug": "first-case", "date": "2026-03-04", "values": {
+        "title": {"en": "A first case", "zh": "第一个案例", "fr": "Une première réalisation", "es": "Un primer caso"},
+        "summary": {"en": "A project for a customer, in one sentence.", "zh": "一句话介绍一个客户的项目。", "fr": "Un projet pour un client, en une phrase.", "es": "Un proyecto para un cliente, en una frase."},
+        "body": {
+          "en": "<p>Say what the customer needed, what was done and how it turned out. Photos go into the field of the same name.</p>",
+          "zh": "<p>写客户要什么、做了什么、结果怎么样。照片放在「图片」里。</p>",
+          "fr": "<p>Dites ce que le client voulait, ce qui a été fait et le résultat. Les photos vont dans le champ du même nom.</p>",
+          "es": "<p>Cuente qué necesitaba el cliente, qué se hizo y cómo resultó. Las fotos van en el campo del mismo nombre.</p>"}}}
+    ]
+  }
+}

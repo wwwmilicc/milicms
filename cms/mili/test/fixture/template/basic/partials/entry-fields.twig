@@ -1,0 +1,24 @@
+{# The fields of this page's content (an entry, or a single page), for any model: the photos, the texts (with a
+   heading when the field has a name on the site), then the short values in a table. What has nothing to show (no
+   photos, a field without a name, no short values) is left out by itself. #}
+<div class="photos">
+{pics}
+<img src="[src]" alt="" {lazy}>
+{/pics}
+</div>
+{field type=textarea,richtext filled}
+<section class="text">
+<h2>[label]</h2>
+{# rich text was filtered when it was saved in the admin, so it is printed as it is #}
+{if [type]='richtext'}
+[value]
+{else}
+<p>[value|nl2br]</p>
+{/if}
+</section>
+{/field}
+<table class="values"><tbody>
+{field type=text,number,date,url,select filled}
+<tr><th scope="row">[label]</th><td>{if [type]='url'}<a href="[value]">[value]</a>{else}[value]{/if}</td></tr>
+{/field}
+</tbody></table>

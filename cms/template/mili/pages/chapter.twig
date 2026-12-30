@@ -1,0 +1,24 @@
+{# 手册的一章：正文，旁边是全部章节的目录（手机上在正文后面），正在看的一章标出来。 #}
+{set title='{content:title} — {sort:name} — {site:siteName}'}
+{include header}
+<section class="page-head">
+<div class="wrap">
+{include breadcrumb}
+<h1>{content:title}</h1>
+</div>
+</section>
+<div class="wrap page-body manual">
+<article class="chapter">
+<div class="prose">{content:body}</div>
+{include prevnext}
+</article>
+<nav class="toc" aria-label="{sort:name}">
+<p><a href="{sort:link}">{sort:name}</a></p>
+<ol>
+{list {sort:scode} num=200}
+<li><a href="[link]"{if [id]={content:id}} aria-current="page"{/if}>[title]</a></li>
+{/list}
+</ol>
+</nav>
+</div>
+{include footer}

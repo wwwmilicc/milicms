@@ -1,0 +1,37 @@
+{# The generic page of a section, for any model: its subsections as links, then its entries (and those of the sections
+   below it), a page at a time with a page bar under them; num= and order= are what holds until 每页条数 and 列表排序 are
+   set for the section or its model. A section that chooses no
+   template of its own gets this one. A subsection that has no page of its own is linked as #code on this page, so its
+   link has that id. An element whose values are all empty is left out by itself: the list of subsections when there is
+   none, a picture without src, a date or a summary that is empty. #}
+{include header}
+<div class="wrap">
+{include breadcrumb}
+<h1>{sort:name}</h1>
+<p class="intro">{sort:intro}</p>
+<ul class="chips">
+{sort parent={sort:scode}}
+<li id="[scode]"><a href="[link]">[name]</a></li>
+{/sort}
+</ul>
+<ul class="cards">
+{list order=date num=12 page}
+<li class="card"><a href="[link]">
+<img src="[cover]" alt="" {lazy}>
+<h2>[title]</h2>
+<time datetime="[date]">[date]</time>
+<p>[summary]</p>
+</a></li>
+{else}
+<li class="soon">{label:common.soon}</li>
+{/list}
+</ul>
+{if {page:count} > 1}
+<nav class="pagebar" aria-label="{label:page.nav}">
+<a href="{page:pre}" rel="prev">{label:page.prev}</a>
+{page:numbar}
+<a href="{page:next}" rel="next">{label:page.next}</a>
+</nav>
+{/if}
+</div>
+{include footer}

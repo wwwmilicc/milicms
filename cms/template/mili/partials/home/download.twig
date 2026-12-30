@@ -1,0 +1,41 @@
+{# 下载：版本号由 {milicms:version} 当场取。下载按钮用 download.milicms，没填就用 github.milicms #}
+<section class="block" id="download">
+<div class="wrap">
+<div class="get">
+<div class="get-text">
+<h2>{label:home.download.title}</h2>
+<p>{label:home.download.text}</p>
+<p class="get-version">{label:home.download.version v='v{milicms:version}'}</p>
+<p class="actions">
+<a class="btn gold" href="{page:download default={page:github}}">{label:home.download.button}</a>
+<a class="btn light" href="{page:github}">GitHub</a>
+<a class="btn light" href="{page:cnb}">CNB</a>
+<a class="btn light" href="{page:source}">{label:product.source}</a>
+</p>
+</div>
+<ol class="get-steps">
+<li><b>{label:home.step1.name}</b><span>{label:home.step1.text}</span></li>
+<li><b>{label:home.step2.name}</b><span>{label:home.step2.text}</span></li>
+<li><b>{label:home.step3.name}</b><span>{label:home.step3.text}</span></li>
+</ol>
+</div>
+<div class="ways">
+<div>
+<h3>{label:home.way1.name}</h3>
+<p>{label:home.way1.text}</p>
+</div>
+<div>
+<h3>{label:home.way2.name}</h3>
+<p>{label:home.way2.text}</p>
+</div>
+<div>
+<h3>{label:home.needs.title}</h3>
+<p>{label:home.needs.text}</p>
+<p class="needs"><code>pdo_sqlite</code> <code>mbstring</code> <code>gd</code> <code>fileinfo</code> <code>zip</code> <code>openssl</code> <code>zlib</code></p>
+</div>
+</div>
+{list manual}
+{if [slug]='manual-install'}<p class="after"><a class="more" href="[link]">{label:home.needs.more title=[title]}</a></p>{/if}
+{/list}
+</div>
+</section>

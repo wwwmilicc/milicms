@@ -1,0 +1,16 @@
+{
+    "nav.skip": "Aller au contenu",
+    "nav.menu": "Menu",
+    "nav.language": "Langue",
+    "nav.breadcrumb": "Fil d'Ariane",
+    "nav.home": "Accueil",
+    "common.soon": "Rien ici pour le moment.",
+    "search.title": "Recherche",
+    "search.placeholder": "Rechercher sur le site",
+    "search.button": "Rechercher",
+    "search.none": "Aucun résultat.",
+    "search.some": "{n} pages trouvées.",
+    "page.nav": "Pages",
+    "page.prev": "Précédente",
+    "page.next": "Suivante"
+}

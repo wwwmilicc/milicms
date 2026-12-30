@@ -1,0 +1,16 @@
+{
+    "nav.skip": "Saltar al contenido",
+    "nav.menu": "Menú",
+    "nav.language": "Idioma",
+    "nav.breadcrumb": "Ruta de navegación",
+    "nav.home": "Inicio",
+    "common.soon": "Todavía no hay nada aquí.",
+    "search.title": "Buscar",
+    "search.placeholder": "Buscar en el sitio",
+    "search.button": "Buscar",
+    "search.none": "No se encontró nada.",
+    "search.some": "{n} páginas encontradas.",
+    "page.nav": "Páginas",
+    "page.prev": "Anterior",
+    "page.next": "Siguiente"
+}

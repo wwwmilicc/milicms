@@ -1,0 +1,91 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Contact – Northwind Outdoor</title>
+  <meta name="description" content="Write to Northwind Outdoor, or visit the workshop in Bergen.">
+  <meta name="keywords" content="tents, backpacks, headlamps, outdoor gear">
+  <link rel="icon" href="assets/img/logo.png">
+  <link href="assets/css/bootstrap.min.css" rel="stylesheet">
+  <link href="assets/css/style.css" rel="stylesheet">
+</head>
+<body>
+  <header>
+    <nav class="navbar navbar-expand-lg navbar-dark">
+      <div class="container">
+        <a class="navbar-brand" href="index.html"><img src="assets/img/logo.png" alt="Northwind Outdoor" height="40"></a>
+        <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav" aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+        <div class="collapse navbar-collapse" id="mainNav">
+          <ul class="navbar-nav ms-auto">
+          <li class="nav-item"><a class="nav-link" href="index.html">Home</a></li>
+          <li class="nav-item"><a class="nav-link" href="about.html">About</a></li>
+          <li class="nav-item dropdown">
+            <a class="nav-link dropdown-toggle" href="products/index.html" role="button" data-bs-toggle="dropdown" aria-expanded="false">Products</a>
+            <ul class="dropdown-menu">
+              <li><a class="dropdown-item" href="products/tents.html">Tents</a></li>
+              <li><a class="dropdown-item" href="products/backpacks.html">Backpacks</a></li>
+              <li><a class="dropdown-item" href="products/lighting.html">Lighting</a></li>
+            </ul>
+          </li>
+          <li class="nav-item"><a class="nav-link" href="blog/index.html">Blog</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+      </div>
+    </nav>
+  </header>
+  <main>
+    <nav aria-label="breadcrumb" class="container mt-3">
+      <ol class="breadcrumb">
+        <li class="breadcrumb-item"><a href="index.html">Home</a></li>
+        <li class="breadcrumb-item active" aria-current="page">Contact</li>
+      </ol>
+    </nav>
+    <section class="container py-4">
+      <h1>Contact</h1>
+      <div class="row">
+        <div class="col-lg-8">
+          <p>Questions about a product, an order or a repair? Write to us and we answer within one working day.</p>
+          <form action="#" method="post">
+            <div class="mb-3"><label for="name" class="form-label">Name</label><input type="text" class="form-control" id="name" name="name" required></div>
+            <div class="mb-3"><label for="email" class="form-label">Email</label><input type="email" class="form-control" id="email" name="email" required></div>
+            <div class="mb-3"><label for="message" class="form-label">Message</label><textarea class="form-control" id="message" name="message" rows="5"></textarea></div>
+            <button type="submit" class="btn btn-success">Send</button>
+          </form>
+        </div>
+        <div class="col-lg-4">
+          <h2 class="h5">Visit the workshop</h2>
+          <p>12 Harbour Road, Bergen, Norway<br>Monday to Friday, 9:00 to 17:00</p>
+        </div>
+      </div>
+    </section>
+  </main>
+  <footer class="pt-5 pb-3">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-4">
+          <h5>Northwind Outdoor</h5>
+          <p>Gear for long days outside, tested on the trails of the north since 2009.</p>
+        </div>
+        <div class="col-md-4">
+          <h5>Quick links</h5>
+          <ul class="list-unstyled">
+            <li><a href="about.html">About us</a></li>
+            <li><a href="products/index.html">Products</a></li>
+            <li><a href="blog/index.html">Blog</a></li>
+            <li><a href="contact.html">Contact</a></li>
+          </ul>
+        </div>
+        <div class="col-md-4">
+          <h5>Contact</h5>
+          <address>12 Harbour Road, Bergen, Norway<br>Phone: <a href="tel:+4755123456">+47 55 12 34 56</a><br>Email: <a href="mailto:hello@northwind-outdoor.example">hello@northwind-outdoor.example</a></address>
+        </div>
+      </div>
+      <p class="text-center small mt-4 mb-0">&copy; <span data-year>2024</span> Northwind Outdoor. All rights reserved.</p>
+    </div>
+  </footer>
+  <script src="assets/js/bootstrap.bundle.min.js"></script>
+  <script src="assets/js/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,46 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% set query = {of: of}|merge(model ? {model: model.key} : {}) %}
+{% block title %}回收站{% endblock %}
+{% block crumbs %}{% if of == 'entries' %}<a href="{{ url('entries', model ? {model: model.key} : {}) }}">{{ (model.name ?? '')|content_label }}</a>{% elseif of == 'pages' %}<a href="{{ url('pages') }}">单页</a>{% else %}<a href="{{ url('columns') }}">栏目</a>{% endif %} ›{% endblock %}
+{% block actions %}{% if rows %}{{ m.post('trash', query|merge({}), '清空回收站', '彻底删除回收站里的全部内容？不能恢复。', 'danger', '', {do: 'empty'}) }}{% endif %}{% endblock %}
+{% block intro %}<p>删除的内容在这里保留 {{ days }} 天，到时间自动彻底删除。还原后文字、图片、SEO 和以前的版本都回来，状态和删除前一样。</p>{% endblock %}
+{% block main %}
+<section class="card">
+  {% if rows %}
+  <table class="list entries">
+    <thead><tr>
+      <th class="check"><input type="checkbox" data-check-all="batch" aria-label="勾选本页全部" hidden></th>
+      <th>标题</th>{% if of == 'columns' %}<th>模型</th>{% endif %}<th>删除时间</th><th>账号</th><th>还能保留</th><th><span class="sr-only">操作</span></th>
+    </tr></thead>
+    <tbody>
+    {% for e in rows %}
+    <tr>
+      <td class="check"><input type="checkbox" name="ids[]" value="{{ e.id }}" form="batch" aria-label="勾选 {{ e.title }}"></td>
+      <td class="title"><div class="one-line"><span title="{{ e.title }}">{{ e.title }}</span><code>{{ e.slug }}</code></div></td>
+      {% if of == 'columns' %}<td class="nowrap"><code>{{ e.model }}</code></td>{% endif %}
+      <td class="nowrap">{{ e.created_at|date('Y-m-d H:i') }}</td>
+      <td class="nowrap">{{ e.username ?: '—' }}</td>
+      <td class="nowrap">{{ e.left }} 天</td>
+      <td class="act"><span class="buttons">
+        {{ m.post('trash', query|merge({id: e.id}), '还原', '', 'small', '', {do: 'restore'}) }}
+        {{ m.post('trash', query|merge({id: e.id}), '彻底删除', '彻底删除 ' ~ e.title ~ '？不能恢复。', 'small danger', '', {do: 'delete'}) }}
+      </span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  <div class="list-tools">
+    <form method="post" action="{{ url('trash', query) }}" id="batch" class="batch">
+      {{ csrf_field() }}
+      <span class="batch-label">勾选的内容</span>
+      <button name="do" value="restore" class="small">还原</button>
+      <button name="do" value="delete" class="small danger" data-confirm="彻底删除勾选的内容？不能恢复。">彻底删除</button>
+    </form>
+  </div>
+  {{ m.pager(pager, 'trash', query) }}
+  {% else %}
+  <p class="empty-note">回收站是空的。</p>
+  {% endif %}
+</section>
+{% endblock %}

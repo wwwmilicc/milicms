@@ -1,0 +1,47 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}用户{% endblock %}
+{% block actions %}<a class="button primary" href="{{ url('users', {new: 1}) }}" data-dialog="user-new">{{ m.icon('plus') }}新增账号</a>{% endblock %}
+{% block tabs %}{{ m.user_tabs('users') }}{% endblock %}
+{% block intro %}<p>每个账号有一个角色，决定它能打开哪些菜单。能打开「用户」的账号可以管理所有账号，只给信得过的人。</p>{% endblock %}
+{% block main %}
+{# 新增账号 opens this over the list (admin.js). Without script, or with something to correct, the page shows it open. #}
+<dialog id="user-new" class="modal" aria-labelledby="user-new-title"{% if open %} open{% endif %}>
+  <form method="post" action="{{ url('users') }}">
+    {{ csrf_field() }}
+    <h2 id="user-new-title">新增账号</h2>
+    {% if error %}<p class="flash error" role="alert">{{ error|tr }}</p>{% endif %}
+    <label>用户名 <input name="username" value="{{ username }}" required maxlength="50" autocomplete="off" spellcheck="false" autofocus></label>
+    <label>角色 <select name="role">{% for r in roles %}<option value="{{ r.id }}"{% if r.id == role %} selected{% endif %}>{{ r.name }}</option>{% endfor %}</select></label>
+    <p class="hint">初始密码是 <code>{{ default_password }}</code>，谁都猜得到：请让对方马上登录，按提示改成自己的密码。</p>
+    <p class="buttons"><button class="primary">新增账号</button><button type="submit" formmethod="dialog" formnovalidate>取消</button></p>
+  </form>
+</dialog>
+<section class="card">
+  <table class="list users">
+    <thead><tr><th>用户名</th><th>角色</th><th>状态</th><th class="num">登录次数</th><th>最后登录</th><th>最后登录 IP</th><th>创建时间</th><th></th></tr></thead>
+    <tbody>
+    {% for u in users %}
+    <tr>
+      <td><strong>{{ u.username }}</strong>{% if u.id == me %} <span class="hint">（你自己）</span>{% endif %}</td>
+      <td>{% if u.id == me %}{{ u.role_name }}{% else %}<form method="post" action="{{ url('user.role', {id: u.id}) }}" class="inline">{{ csrf_field() }}<select name="role" data-autosubmit aria-label="角色">{% for r in roles %}<option value="{{ r.id }}"{% if r.id == u.role_id %} selected{% endif %}>{{ r.name }}</option>{% endfor %}</select><noscript><button class="small">保存</button></noscript></form>{% endif %}</td>
+      <td>{% if u.disabled %}<span class="badge off">已停用</span>{% elseif u.must_change_password %}<span class="badge draft">还在用初始密码</span>{% else %}<span class="badge ok">正常</span>{% endif %}{% if u.totp %} <span class="badge ok">两步验证</span>{% endif %}</td>
+      <td class="num">{{ u.logins }}</td>
+      <td class="nowrap">{{ u.last_login_at ? u.last_login_at|date('Y-m-d H:i') : '还没有登录过' }}</td>
+      <td class="nowrap">{{ u.last_ip ?: '—' }}</td>
+      <td class="nowrap">{{ u.created_at|date('Y-m-d') }}</td>
+      <td class="act">
+        {%- if u.id == me %}<a class="button small" href="{{ url('account') }}">改我的密码</a>
+        {%- else %}<span class="buttons">
+          {{- m.post('user.reset', {id: u.id}, '重设密码', '把 ' ~ u.username ~ ' 的密码重设成初始密码 ' ~ default_password ~ ' 吗？这个账号正在用的登录都会退出。', 'small') -}}
+          {{- m.post('user.toggle', {id: u.id}, u.disabled ? '启用' : '停用', u.disabled ? '' : '停用 ' ~ u.username ~ ' 吗？这个账号不能再登录，正在用的登录也会退出。', 'small') -}}
+          {{- m.post('user.delete', {id: u.id}, '删除', '删除账号 ' ~ u.username ~ ' 吗？删除后不能恢复，它的日志会保留。', 'small danger') -}}
+        </span>{% endif -%}
+      </td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ m.pager(pager, 'users') }}
+</section>
+{% endblock %}

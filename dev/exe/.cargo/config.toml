@@ -1,0 +1,8 @@
+[build]
+# 64-bit MSVC only: the bundled PHP is x64 and build.rs links an rc.exe .res file.
+target = "x86_64-pc-windows-msvc"
+# Build files go to dev/exe/target, which git ignores. Set CARGO_TARGET_DIR to put them elsewhere.
+
+[target.x86_64-pc-windows-msvc]
+# Link the C runtime statically, so MILICMS调试器.exe itself needs no VC++ redistributable.
+rustflags = ["-C", "target-feature=+crt-static"]

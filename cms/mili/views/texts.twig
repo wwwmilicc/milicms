@@ -1,0 +1,88 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}标签{% endblock %}
+{% block heading %}扩展{% endblock %}
+{% block head %}{% if rich %}{% include 'editor-head.twig' %}{% endif %}{% endblock %}
+{% block actions %}<a class="button primary" href="{{ url('texts', {group: group, new: 1}) }}" data-dialog="text-new">{{ m.icon('plus') }}新增标签</a>{% endblock %}
+{% block tabs %}{{ m.extend_tabs('texts', allowed) }}{% endblock %}
+{% block intro %}<p>自定义标签：栏目、单页和「站点」里都放不下的零散文字、图片或附件，网站模板里写 <code>{label:代号}</code> 显示它。文字类的标签每种启用的语言都要填，<code>{name}</code> 这类占位符原样保留；时间、开关、链接、图片、附件所有语言共用一个。</p>{% endblock %}
+{% block main %}
+{# 新增标签 opens this over the list (admin.js). Without script, or with something to correct, the page shows it open.
+   A label of one value for every language has no texts to fill in here: admin.css hides them for those types. #}
+<dialog id="text-new" class="modal wide" aria-labelledby="text-new-title"{% if new.open %} open{% endif %}>
+  <form method="post" action="{{ url('text.add', {group: group}) }}">
+    {{ csrf_field() }}
+    <h2 id="text-new-title">新增标签</h2>
+    {% if new.errors %}<div class="flash error" role="alert">什么都没有新增，请先改好：<ul>{% for e in new.errors %}<li>{{ e }}</li>{% endfor %}</ul></div>{% endif %}
+    <div class="grid">
+      <label>分组
+        <select name="group">{% for g, label in choices %}<option value="{{ g }}"{% if g == new.group %} selected{% endif %}>{{ label }}（{{ g }}）</option>{% endfor %}</select></label>
+      <label>代号 <input name="name" value="{{ new.name }}" required maxlength="40" pattern="[A-Za-z][A-Za-z0-9_.\-]*" placeholder="hotline" autocomplete="off" spellcheck="false" autofocus></label>
+      <label>标签类型
+        <select name="type" class="label-type">{% for t, label in types %}<option value="{{ t }}"{% if t == new.type %} selected{% endif %}>{{ label|tr }}</option>{% endfor %}</select></label>
+      <label>标签描述 <input name="description" value="{{ new.description }}" maxlength="100" placeholder="例如：页脚的服务热线"></label>
+    </div>
+    <p class="hint">完整的代号是「分组.代号」，例如 custom.hotline；网站模板里写 <code>{label:custom.hotline}</code>。</p>
+    <div class="label-texts">
+    {% for l in languages %}
+    <label>{{ m.lang(l) }}{% if not l.enabled %} <small>（还没启用，可以以后再填）</small>{% endif %}
+      <textarea name="text[{{ l.code }}]" rows="2">{{ new.text[l.code] ?? '' }}</textarea></label>
+    {% endfor %}
+    </div>
+    <p class="hint label-value-hint">这种标签所有语言共用一个值，新增以后在列表里设置。</p>
+    <p class="buttons"><button class="primary">新增标签</button><button type="submit" formmethod="dialog" formnovalidate>取消</button></p>
+  </form>
+</dialog>
+<nav class="groups" aria-label="标签分组">
+  {% for g, label in labels %}<a href="{{ url('texts', {group: g}) }}"{% if g == group %} aria-current="page"{% endif %}>{{ label }}</a>{% endfor %}
+</nav>
+{% if rows %}
+{# 删除 sends this form to text.delete, which reads only the key: a row cannot hold a form of its own inside this one. #}
+<form method="post" action="{{ url('texts', {group: group}|merge(pager.page > 1 ? {page: pager.page} : {})) }}" class="card" enctype="multipart/form-data">
+  {{ csrf_field() }}
+  {% set kinds = rows|keys|map(k => info[k].type ?? 'textarea') %}
+  <table class="list texts">
+    <thead><tr><th>代号</th>{% if kinds|filter(t => t != 'richtext' and t in text_types) %}{% for l in languages %}<th>{{ m.lang(l) }}</th>{% endfor %}{% else %}<th colspan="{{ languages|length }}">{{ 'richtext' in kinds ? '内容'|tr : '内容（所有语言共用）'|tr }}</th>{% endif %}<th><span class="sr-only">操作</span></th></tr></thead>
+    <tbody>
+    {% for key, values in rows %}
+    {% set label = info[key] ?? {type: 'textarea', description: ''} %}
+    <tr id="t-{{ key }}">
+      <th scope="row"><code>{{ key }}</code>{% if label.type != 'textarea' %} <span class="label-kind">{{ (types[label.type] ?? label.type)|tr }}</span>{% endif %}{% if label.description %}<small class="label-desc">{{ label.description }}</small>{% endif %}</th>
+      {% if label.type == 'richtext' %}
+      <td colspan="{{ languages|length }}"><div class="rich-langs">
+      {% for l in languages %}<div>{{ m.lang(l) }}<textarea class="rich" name="text[{{ key }}][{{ l.code }}]" rows="6" aria-label="{{ key }} {{ l.name }}">{{ (values[l.code] ?? '')|editor_html }}</textarea></div>{% endfor %}
+      </div></td>
+      {% elseif label.type in text_types %}
+      {% for l in languages %}
+      {% set v = values[l.code] ?? '' %}
+      {% set name = 'text[' ~ key ~ '][' ~ l.code ~ ']' %}
+      <td>
+        {%- if label.type == 'text' %}<input name="{{ name }}" value="{{ v }}" aria-label="{{ key }} {{ l.name }}"{% if v == '' %} class="empty"{% endif %}>
+        {%- else %}<textarea name="{{ name }}" rows="{{ heights[key] }}" aria-label="{{ key }} {{ l.name }}"{% if v == '' %} class="empty"{% endif %}>{{ v }}</textarea>{% endif -%}
+      </td>
+      {% endfor %}
+      {% else %}
+      {# One value for every language. #}
+      <td colspan="{{ languages|length }}" class="label-value">
+        {%- if label.type == 'date' %}<input type="date" name="value[{{ key }}]" value="{{ label.value }}" aria-label="{{ key }}">
+        {%- elseif label.type == 'url' %}<input name="value[{{ key }}]" value="{{ label.value }}" maxlength="500" inputmode="url" placeholder="https://" spellcheck="false" aria-label="{{ key }}">
+        {%- elseif label.type == 'switch' %}<input type="hidden" name="value[{{ key }}]" value=""><label class="check"><input type="checkbox" name="value[{{ key }}]" value="1"{% if label.value == '1' %} checked{% endif %}> 开</label>
+        {%- else %}
+        {%- if label.file %}{% if label.type == 'image' %}<img class="thumb" src="{{ url('media', {id: label.media_id}) }}" alt="" width="96" height="60" loading="lazy">{% else %}<a class="label-file" href="{{ url('media', {id: label.media_id}) }}">{{ label.file|split('/')|last }}</a>{% endif %}
+        <label class="check"><input type="checkbox" name="drop[{{ key }}]" value="1"> 删除</label>{% endif %}
+        <input type="file" name="upload[{{ key }}]" accept="{{ label.type == 'image' ? 'image/jpeg,image/png,image/webp' : '.pdf,.doc,.docx,.xls,.xlsx,.ppt,.pptx,.zip' }}" aria-label="{{ key }} {{ label.file ? '换一个文件' : '选择文件' }}">
+        {%- endif %}
+      </td>
+      {% endif %}
+      <td class="act"><button class="small danger" formaction="{{ url('text.delete', {key: key}) }}" formnovalidate data-confirm="删除标签 {{ key }}？各种语言的文字一起删除，网页上用到它的地方会显示代号 {{ key }}；这一组没保存的修改也会丢掉。">删除</button></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ m.pager(pager, 'texts', {group: group}) }}
+  <p class="actions"><button class="primary">保存这一组</button></p>
+</form>
+{% else %}
+<p class="empty-note">还没有标签。点右上角的「新增标签」建第一个。</p>
+{% endif %}
+{% endblock %}

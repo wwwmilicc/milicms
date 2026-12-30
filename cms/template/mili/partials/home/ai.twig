@@ -1,0 +1,92 @@
+{# 为 AI 设计：标签读起来的意思、写错时的提示、手册（列的是「开发手册」栏目真的章节）、旧网页变模板、沙箱。
+   给人看的标签，花括号写成 &#123; 和 &#125;，方括号写成 &#91; 和 &#93;，就不会当成标签来执行。 #}
+<section class="block" id="ai">
+<div class="wrap">
+<header class="section-head">
+<h2>{label:home.ai.title}</h2>
+<p>{label:home.ai.text}</p>
+</header>
+
+<div class="pair">
+<div class="copy">
+<h3>{label:home.says.title}</h3>
+<p>{label:home.says.text}</p>
+</div>
+<dl class="says">
+<div><dt><code>&#123;site:phone&#125;</code></dt><dd>{label:home.say1}</dd></div>
+<div><dt><code>&#123;list news order=date num=5&#125;</code></dt><dd>{label:home.say2}</dd></div>
+<div><dt><code>&#91;title&#93;</code></dt><dd>{label:home.say3}</dd></div>
+<div><dt><code>&#123;if &#91;i&#93;=1&#125;…&#123;/if&#125;</code></dt><dd>{label:home.say4}</dd></div>
+</dl>
+</div>
+
+{# 点一个写错的标签，右边换成对应的提示（site.js 的 tabs；没有脚本时全部列出来） #}
+<div class="pair tabs" data-tabs>
+<div class="copy">
+<h3>{label:home.err.title}</h3>
+<p>{label:home.err.text}</p>
+<div class="picks" role="tablist" aria-label="{label:home.err.title}">
+<button type="button" role="tab" id="t-err1" aria-controls="err1" aria-selected="true"><code>&#123;lsit&#125;</code>{label:home.err1.name}</button>
+<button type="button" role="tab" id="t-err2" aria-controls="err2" aria-selected="false"><code>sid=3</code>{label:home.err2.name}</button>
+<button type="button" role="tab" id="t-err3" aria-controls="err3" aria-selected="false"><code>&#91;titel&#93;</code>{label:home.err3.name}</button>
+<button type="button" role="tab" id="t-err4" aria-controls="err4" aria-selected="false"><code>&#123;breadcrumb&#125;</code>{label:home.err4.name}</button>
+</div>
+</div>
+<div class="panes">
+<div class="term" role="tabpanel" id="err1" aria-labelledby="t-err1">
+<pre class="code"><i>12</i>&lt;ul class="cards"&gt;
+<mark><i>13</i>&#123;lsit cases num=3&#125;</mark>
+<i>14</i>&lt;li&gt;&#91;title&#93;&lt;/li&gt;</pre>
+<p class="says-no"><b>{label:home.err.failed}</b> {label:home.err.at n=13} {label:home.err1.text}</p>
+</div>
+<div class="term" role="tabpanel" id="err2" aria-labelledby="t-err2">
+<pre class="code"><i>12</i>&lt;ul class="cards"&gt;
+<mark><i>13</i>&#123;list cases sid=3&#125;</mark>
+<i>14</i>&lt;li&gt;&#91;title&#93;&lt;/li&gt;</pre>
+<p class="says-no"><b>{label:home.err.failed}</b> {label:home.err.at n=13} {label:home.err2.text}</p>
+</div>
+<div class="term" role="tabpanel" id="err3" aria-labelledby="t-err3">
+<pre class="code"><i>12</i>&lt;ul class="cards"&gt;
+<i>13</i>&#123;list cases num=3&#125;
+<mark><i>14</i>&lt;li&gt;&#91;titel&#93;&lt;/li&gt;</mark></pre>
+<p class="says-no"><b>{label:home.err.failed}</b> {label:home.err.at n=14} {label:home.err3.text}</p>
+</div>
+<div class="term" role="tabpanel" id="err4" aria-labelledby="t-err4">
+<pre class="code"><i>20</i>&lt;nav class="where"&gt;
+<mark><i>21</i>&#123;breadcrumb&#125;</mark>
+<i>22</i>&lt;/nav&gt;</pre>
+<p class="says-no"><b>{label:home.err.failed}</b> {label:home.err.at n=21} {label:home.err4.text}</p>
+</div>
+</div>
+</div>
+
+<div class="pair">
+<div class="copy">
+<h3>{label:home.book.title}</h3>
+<p>{label:home.book.text}</p>
+<p><a class="more" href="{sort:link manual}">{label:home.book.more}</a></p>
+</div>
+<ol class="book">
+{list manual num=6}
+<li><a href="[link]"><strong>[title]</strong><span>[summary len=46]</span></a></li>
+{/list}
+</ol>
+</div>
+
+<div class="copy wide">
+<h3>{label:home.maker.title}</h3>
+<p>{label:home.maker.text}</p>
+</div>
+<ol class="steps four">
+<li><b>{label:home.maker1.name}</b><span>{label:home.maker1.text}</span></li>
+<li><b>{label:home.maker2.name}</b><span>{label:home.maker2.text}</span></li>
+<li><b>{label:home.maker3.name}</b><span>{label:home.maker3.text}</span></li>
+<li><b>{label:home.maker4.name}</b><span>{label:home.maker4.text}</span></li>
+</ol>
+
+<aside class="aside">
+<h3>{label:home.safe.title}</h3>
+<p>{label:home.safe.text}</p>
+</aside>
+</div>
+</section>

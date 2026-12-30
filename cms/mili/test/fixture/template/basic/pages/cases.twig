@@ -1,0 +1,33 @@
+{# The cases (the List template of the model case, 案例): its subsections as links, then its entries as cards with the
+   first photo, the title and the summary, in the order of the admin (案例), twelve to a page with a page bar under
+   them. What is empty is left out by itself. #}
+{include header}
+<div class="wrap">
+{include breadcrumb}
+<h1>{sort:name}</h1>
+<p class="intro">{sort:intro}</p>
+<ul class="chips">
+{sort parent={sort:scode}}
+<li id="[scode]"><a href="[link]">[name]</a></li>
+{/sort}
+</ul>
+<ul class="cards">
+{list num=12 page}
+<li class="card"><a href="[link]">
+<img src="[cover]" alt="" {lazy}>
+<h2>[title]</h2>
+<p>[summary]</p>
+</a></li>
+{else}
+<li class="soon">{label:common.soon}</li>
+{/list}
+</ul>
+{if {page:count} > 1}
+<nav class="pagebar" aria-label="{label:page.nav}">
+<a href="{page:pre}" rel="prev">{label:page.prev}</a>
+{page:numbar}
+<a href="{page:next}" rel="next">{label:page.next}</a>
+</nav>
+{/if}
+</div>
+{include footer}

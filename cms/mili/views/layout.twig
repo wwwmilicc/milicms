@@ -1,0 +1,145 @@
+{# Every admin page. Without JavaScript every page still works: the menu is plain links with the current page's group
+   open, the tabs show all languages one after another, and on a narrow screen the menu opens with a checkbox.
+   admin-early.js runs before the first frame, so the menu's saved width, folded state and order never flash.
+   A page sets the blocks title, and optionally crumbs, heading, actions, tabs and intro. #}
+{% import 'macros.twig' as m %}
+<!doctype html>
+<html lang="{{ ui_lang == 'en' ? 'en' : 'zh-CN' }}" data-theme="{{ ui_theme }}" data-accent="{{ ui_accent }}">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>{% block title %}{% endblock %} · {{ site_name }} 网站后台</title>
+<link rel="icon" href="data:,">
+<script src="assets/admin-early.js{{ assets }}"></script>
+<link rel="stylesheet" href="assets/admin.css{{ assets }}">
+{# What admin.js says, in the admin's language (the values are translated with the templates). #}
+<script type="application/json" id="i18n">{{ {
+  busy: '正在处理图片…', uploading: '正在上传 {n}/{total}：{name}', upload_failed: '{name} 上传失败（{status}）。请刷新页面后重试。',
+  upload_offline: '{name} 上传失败：连不上服务器。', upload_part: '正在上传 {n}%', has_error: '{label}（有错）',
+  signed_out: '需要重新登录',
+  expand: '展开侧边栏', collapse: '收起侧边栏', moved: '{name}已移到第 {n} 位', copied: '已复制', copy_failed: '没能复制，请自己选中再复制。',
+  ticked: '已勾选 {n} 条', unsaved: '这一页有修改还没有保存，离开就会丢掉。确定离开吗？', not_saved: '刚才的修改没有保存成功，请刷新页面后再试。', not_built: '没能开始生成，请刷新页面后再试。',
+  ftp_packing: '正在打包…网页多的时候要一两分钟。', ftp_sending: '正在上传：{kind}，{at} / {size} MB。离开这一页会停下，回来可以继续。', ftp_again: '连接断了，正在重试…', ftp_lost: '没有收到回应。请刷新页面看看。', ftp_stopping: '正在停止…',
+  autosaved: '{time} 已自动保存，点「保存」才生效', autosave_failed: '没能自动保存，请尽快点「保存」',
+  site_ok: '网站已是最新', site_building: '正在更新网站…', site_pending: '有修改还没有生成',
+}|json_encode|raw }}</script>
+{% block head %}{% endblock %}
+<script src="assets/admin.js{{ assets }}" defer></script>
+</head>
+{% if user %}
+{# The menu (Admin::MENU, the groups and pages the role of the account allows): the names are in macros.twig
+   (menu_label), those of the models' entries come from the models (产品). The dashboard has no item: the site's name at the top left leads to it. #}
+{# The menu is as wide as its usual names need; one that would be cut off there (a model called 行业解决方案) makes it wider. #}
+{% set long = false %}{% for group in menu %}{% for item in group.items %}{% if (item.model is defined ? item.model|content_label : m.menu_label(item.key))|text_width > 10 %}{% set long = true %}{% endif %}{% endfor %}{% endfor %}
+<body class="app{{ long ? ' side-long' }}"{% if https_probe %} data-https="{{ https_probe }}"{% endif %}>
+<input type="checkbox" id="menu-open" class="menu-open" aria-label="菜单">
+<aside class="side" id="side">
+  {# 站点信息 › 网站名称, the way to the dashboard; with the menu folded only its first letter shows. After 网站后台 the
+     version of MILICMS: a click opens its changelog (the dialog below, which admin.js fetches; without script, open on the
+     dashboard). #}
+  <div class="brand">
+    <a class="mark" href="{{ url('home') }}" title="仪表盘">{{ site_name|first }}<span class="mark-rest">{{ site_name|slice(1) }}</span></a>
+    <p class="sub">网站后台<a class="version" href="{{ url('home', {changelog: 1}) }}" data-dialog="changelog" title="更新日志">v{{ version }}</a></p>
+  </div>
+  <nav class="nav" id="nav" aria-label="后台菜单">
+    <span class="nav-indicator" aria-hidden="true"></span>
+    {% for group in menu %}
+    <div class="nav-group">
+      <p class="nav-label" id="nav-{{ group.key }}">{{ m.menu_label(group.key) }}</p>
+      <ul class="nav-list" data-list="{{ group.key }}" aria-labelledby="nav-{{ group.key }}">
+        {% for item in group.items %}
+        <li class="nav-item" data-key="{{ item.key }}"><a class="nav-link" href="{{ url(item.r, item.q) }}" draggable="false"{% if section == item.key %} aria-current="page"{% endif %}>{{ m.icon(item.icon) }}<span class="nav-text">{{ item.model is defined ? item.model|content_label : m.menu_label(item.key) }}</span></a></li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endfor %}
+  </nav>
+  <div class="nav-resizer" role="separator" tabindex="0" aria-orientation="vertical" aria-controls="side" aria-label="侧边栏宽度" aria-valuemin="120" aria-valuemax="320" aria-valuenow="{{ long ? 184 : 144 }}"></div>
+</aside>
+<label class="scrim" for="menu-open" aria-hidden="true"></label>
+<div class="frame">
+  <header class="top">
+    <label class="menu-button" for="menu-open" title="菜单">{{ m.icon('menu') }}</label>
+    <button type="button" class="nav-toggle" aria-controls="side" aria-expanded="true" aria-label="收起侧边栏" title="收起侧边栏">{{ m.icon('panel') }}</button>
+    {% if site_closed %}<a class="site-closed" href="{{ 'settings' in allowed ? url('settings') : url('home') }}" title="访客现在看到的是关站页"><i></i><span>网站已关闭</span></a>{% endif %}
+    <span class="status {{ {done: 'ok', building: 'building'}[site_state] ?? 'pending' }}" id="site-state"><i></i><span>{{ {done: '网站已是最新', building: '正在更新网站…'}[site_state] ?? '有修改还没有生成' }}</span></span>
+    <form method="post" action="{{ url('build') }}" class="build-now" data-busy="正在生成…">{{ csrf_field() }}<button class="primary small">生成全站</button></form>
+    {# Small icons: build the site and open its home page; the guide to the template tags, in a tab of its own; your own
+       look, colours and language (配置 › 基础配置 sets everyone's default), each a small menu of buttons that save it and
+       come back to this page. #}
+    <div class="tools">
+      <form method="post" action="{{ url('build') }}" data-busy="正在生成…">
+        {{ csrf_field() }}
+        <button class="tool" title="生成全站">{{ m.icon('build') }}<span class="sr-only">生成全站</span></button>
+      </form>
+      {% if preview_url %}<a class="tool" href="{{ preview_url }}" target="_blank" rel="noopener" title="在新窗口打开网站首页">{{ m.icon('external') }}<span class="sr-only">预览首页</span></a>{% endif %}
+      <a class="tool" href="{{ url('help') }}" target="_blank" rel="noopener" title="开发手册：模板怎么写">{{ m.icon('help') }}<span class="sr-only">开发手册</span></a>
+      <details class="tool-menu" data-menu>
+        <summary class="tool" title="界面">{{ m.icon({light: 'sun', dark: 'moon', auto: 'contrast'}[ui_theme]) }}<span class="sr-only">界面</span></summary>
+        <form method="post" action="{{ url('prefs') }}" class="tool-pop">
+          {{ csrf_field() }}<input type="hidden" name="back" value="{{ back }}">
+          <p>界面</p>
+          {% for k, label in ui_themes %}<button name="theme" value="{{ k }}"{% if k == ui_theme %} aria-current="true"{% endif %}>{{ m.icon({light: 'sun', dark: 'moon', auto: 'contrast'}[k]) }}{{ label|tr }}</button>{% endfor %}
+          <p>配色</p>
+          {% for k, label in ui_accents %}<button name="accent" value="{{ k }}"{% if k == ui_accent %} aria-current="true"{% endif %}><span class="swatch" data-accent="{{ k }}" aria-hidden="true"></span>{{ label|tr }}</button>{% endfor %}
+        </form>
+      </details>
+      <details class="tool-menu" data-menu>
+        <summary class="tool" title="语言">{{ m.icon('language') }}<span class="sr-only">语言</span></summary>
+        <form method="post" action="{{ url('prefs') }}" class="tool-pop">
+          {{ csrf_field() }}<input type="hidden" name="back" value="{{ back }}">
+          <p>语言</p>
+          {% for k, label in ui_langs %}<button name="lang" value="{{ k }}" lang="{{ k == 'en' ? 'en' : 'zh-CN' }}"{% if k == ui_lang %} aria-current="true"{% endif %}>{{ label }}</button>{% endfor %}
+        </form>
+      </details>
+    </div>
+    {# Your own account: a click on the name, or a right click, opens 修改密码 and 退出登录 (admin.js closes it again). #}
+    <details class="who" data-menu>
+      <summary title="我的账号"><span class="avatar" aria-hidden="true">{{ user.username|first|upper }}</span><span class="name">{{ user.username }}</span>{{ m.icon('chevron', 'who-caret') }}</summary>
+      <div class="who-menu">
+        <p>{{ user.username }}<small>管理员</small></p>
+        <a href="{{ url('account') }}">{{ m.icon('key') }}修改密码</a>
+        <form method="post" action="{{ url('logout') }}">{{ csrf_field() }}<button>{{ m.icon('logout') }}退出登录</button></form>
+      </div>
+    </details>
+  </header>
+  <main>
+    <div class="page-head">
+      {% if block('crumbs') is defined %}<p class="crumbs">{{ block('crumbs') }}</p>{% endif %}
+      <div class="page-title">
+        <h1>{% block heading %}{{ block('title') }}{% endblock %}</h1>
+        {% if block('actions') is defined %}<div class="page-actions">{{ block('actions') }}</div>{% endif %}
+      </div>
+      {% if block('tabs') is defined %}{{ block('tabs') }}{% endif %}
+      {% if block('intro') is defined %}<div class="intro">{{ block('intro') }}</div>{% endif %}
+    </div>
+    {% for f in flash %}<p class="flash {{ f[0] }}" role="{{ f[0] == 'error' ? 'alert' : 'status' }}">{{ f[1]|tr }}</p>{% endfor %}
+    {# 更新日志 (app/admin/changelog.php, in the admin's language): its items are the program's own HTML. #}
+    {% if changelog %}
+    <dialog id="changelog" class="modal wide changelog" aria-labelledby="changelog-title" open>
+      <form method="dialog" class="changelog-head"><h2 id="changelog-title">更新日志</h2><button class="tool" title="关闭">{{ m.icon('close') }}<span class="sr-only">关闭</span></button></form>
+      {% for v in changelog %}<h3>v{{ v.version }}{% if v.date %} · {{ v.date }}{% endif %}</h3><ul>{% for item in v.items %}<li>{{ item|raw }}</li>{% endfor %}</ul>{% endfor %}
+    </dialog>
+    {% endif %}
+    {% block main %}{% endblock %}
+  </main>
+  <p class="credit"><span class="credit-mili"><img src="assets/millie-still.svg" alt="" width="20" height="20"><span>MILICMS</span></span> · <a href="http://www.mili.cc" target="_blank" rel="noopener">www.mili.cc</a> · <span>版权归 cxyx@qq.com 所有</span></p>
+</div>
+{% else %}
+<body class="bare">
+<div class="auth">
+  <section class="auth-brand">
+    <p class="brand"><span class="mark">{{ site_name }}</span><span class="sub">网站后台</span></p>
+    <picture class="auth-mili"><source srcset="assets/millie-still.svg" media="(prefers-reduced-motion: reduce)"><img src="assets/millie.svg" alt="米莉" width="132" height="132"></picture>
+    <p class="tagline">产品、栏目和页面都在这里编辑，改好以后点「生成全站」更新网站。</p>
+  </section>
+  <main class="auth-main">
+    {% for f in flash %}<p class="flash {{ f[0] }}" role="{{ f[0] == 'error' ? 'alert' : 'status' }}">{{ f[1]|tr }}</p>{% endfor %}
+    {{ block('main') }}{# a block is defined once: above, for signed-in pages #}
+    <p class="credit"><span class="credit-mili"><img src="assets/millie-still.svg" alt="" width="20" height="20"><span>MILICMS</span></span> · <a href="http://www.mili.cc" target="_blank" rel="noopener">www.mili.cc</a> · <span>版权归 cxyx@qq.com 所有</span></p>
+  </main>
+</div>
+{% endif %}
+</body>
+</html>

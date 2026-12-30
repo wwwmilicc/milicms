@@ -1,0 +1,99 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}{{ model ? '修改模型 ' ~ model.name : '新增模型' }}{% endblock %}
+{% block crumbs %}<a href="{{ url('models') }}">模型</a> ›{% endblock %}
+{% block heading %}{{ model ? '修改模型' : '新增模型' }}{% if model %} <code>{{ model.key }}</code>{% endif %}{% endblock %}
+{% block actions %}{% if model %}<a class="button primary" href="{{ url('field', {model: model.id}) }}">{{ m.icon('plus') }}新增字段</a>{% endif %}{% endblock %}
+{% block main %}
+{% if errors %}<p class="flash error" role="alert">有 {{ errors|length }} 处要改，见下面红字。</p>{% endif %}
+
+<form method="post" action="{{ url('model', model ? {id: model.id} : {}) }}" class="card model-form">
+  {{ csrf_field() }}
+  <section class="part">
+    <header><h2>基本信息</h2></header>
+    <div>
+    <div class="grid">
+    <label>名称
+      <input name="name" value="{{ form.name }}" required maxlength="20" placeholder="新闻">
+      <small>后台里显示，例如 新闻、案例。</small>
+      {{ m.error(errors, 'name') }}
+    </label>
+    <label>代号
+      <input name="key" value="{{ form.key }}" required pattern="[a-z][a-z0-9_]*" maxlength="32" placeholder="news"{% if model %} readonly{% endif %}>
+      <small>{{ model ? '模板用代号找模型，建好后不能改。' : '小写字母开头，只用小写字母、数字和 _。模板用它找模型，建好后不能改。' }}</small>
+      {{ m.error(errors, 'key') }}
+    </label>
+    </div>
+    <fieldset class="status">
+      <legend>类型</legend>
+      <label class="check"><input type="radio" name="kind" value="list"{% if form.kind != 'single' %} checked{% endif %}{% if columns %} disabled{% endif %}> 列表：每条内容一个页面，例如产品、新闻</label>
+      <label class="check"><input type="radio" name="kind" value="single"{% if form.kind == 'single' %} checked{% endif %}{% if columns %} disabled{% endif %}> 单页：栏目本身就是页面，例如关于我们</label>
+      {% if columns %}<small>已经有栏目在用这个模型，不能改类型。</small>{% endif %}
+    </fieldset>
+    </div>
+  </section>
+  <section class="part">
+    <header><h2>页面和列表</h2>
+      <p class="hint">这里定的是默认值：用这个模型的栏目都跟着它。单个栏目可以在「栏目」里另选，单条内容可以在编辑页另选页面模板。</p></header>
+    <div>
+    <div class="grid tpl-list">
+      <label>列表页模板
+        <select name="list_template">{{ m.template_options(form.list_template, templates, false) }}</select>
+        <small>栏目自己的页面，列出栏目里的内容。</small>
+        {{ m.error(errors, 'list_template') }}
+      </label>
+      <label>详情页模板
+        <select name="item_template">{{ m.template_options(form.item_template, templates, false, 'item') }}</select>
+        <small>每条内容自己的页面。</small>
+        {{ m.error(errors, 'item_template') }}
+      </label>
+{{ m.list_settings(form, errors, orders) }}
+    </div>
+    <div class="grid tpl-single">
+      <label>页面模板
+        <select name="page_template">{{ m.template_options(form.page_template, templates, false, 'single') }}</select>
+        <small>单页栏目的页面，例如关于我们。</small>
+        {{ m.error(errors, 'page_template') }}
+      </label>
+    </div>
+    </div>
+  </section>
+  <p class="actions"><button class="primary">保存</button></p>
+</form>
+
+{% if model %}
+<section class="card" id="fields">
+  <h2>字段</h2>
+  <p class="hint">每条内容要填的项目，按编辑页上的顺序。标题和模板用到的字段不能删除。</p>
+  <table class="list">
+    <thead><tr><th>字段</th><th>代号</th><th>类型</th><th>各种语言</th><th>必填</th><th class="num">已填</th><th>排序</th><th><span class="sr-only">操作</span></th></tr></thead>
+    <tbody>
+    {% for f in fields %}
+    <tr id="f{{ f.id }}">
+      <td><a href="{{ url('field', {id: f.id}) }}">{{ f.name }}</a>{% if f.grp %} <span class="mute">分组 {{ f.grp }}</span>{% endif %}</td>
+      <td><code>{{ f.key }}</code></td>
+      <td class="nowrap">{{ types[f.type]|tr }}</td>
+      <td class="nowrap">{{ modes[f.lang_mode]|tr }}</td>
+      <td>{{ f.required ? '是' : '' }}</td>
+      <td class="num">{{ f.used }}</td>
+      <td class="nowrap">{% if f.key != 'title' %}{{ m.updown('field.move', {id: f.id}, f.first, f.last) }}{% endif %}</td>
+      <td class="act"><span class="buttons">
+        <a class="button small" href="{{ url('field', {id: f.id}) }}">修改</a>
+        {% if not f.locked %}{{ m.post('field.delete', {id: f.id}, '删除', '删除字段 ' ~ f.name ~ '？所有内容里这一项填的值都会删除。', 'small danger') }}{% endif %}
+      </span></td>
+    </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+  {{ m.pager(pager, 'model', {id: model.id}) }}
+</section>
+
+{% if not columns and not locked %}
+<section class="card danger-zone">
+  <h2>删除模型</h2>
+  <p>没有栏目在用这个模型，可以删除。它的字段会一起删除。</p>
+  {{ m.post('model.delete', {id: model.id}, '删除这个模型', '确定删除模型 ' ~ model.name ~ '？', 'danger') }}
+</section>
+{% endif %}
+{% endif %}
+{% endblock %}

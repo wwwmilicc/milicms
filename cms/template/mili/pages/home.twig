@@ -1,0 +1,25 @@
+{# 首页：MILICMS 的介绍。这个文件只写有哪几块、按什么顺序；每一块在 partials/home/ 里，不要哪一块，删掉那一行就行。
+   页面上的字都是标签 {label:home.…}（lang/ 里每种语言一份，后台「扩展 › 标签」可以改），轮播图片在「扩展 › 轮播图片」
+   的 home 组。
+
+   地址写在「扩展 › 标签」的链接标签里：download.milicms 下载、github.milicms、cnb.milicms、source.milicms 开源地址。
+   没填的按钮自动不出现；没有下载地址时，横幅的按钮带到本页的「下载」。 #}
+{set css='/assets/css/home.css'}
+{set download={label:download.milicms default=''}}
+{set github={label:github.milicms default=''} cnb={label:cnb.milicms default=''} source={label:source.milicms default=''}}
+{include header}
+{include partials/home/banner}
+{include partials/home/facts}
+{include partials/home/why}
+{include partials/home/ai}
+{include partials/home/tags}
+{include partials/home/admin}
+{include partials/home/build}
+{include partials/home/seo}
+{include partials/home/debugger}
+{include partials/home/security}
+{include partials/home/download}
+{include partials/home/faq}
+{include partials/home/cases}
+{include partials/home/story}
+{include footer}

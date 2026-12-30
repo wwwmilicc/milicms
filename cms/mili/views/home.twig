@@ -1,0 +1,105 @@
+{% extends 'layout.twig' %}
+{% import 'macros.twig' as m %}
+{% block title %}仪表盘{% endblock %}
+{% block main %}
+
+{% if http_online %}
+<p class="flash error">后台正在通过网络用 HTTP 访问，密码和登录状态都是明文传输。请在主机面板申请证书，生效以后网站和后台会自动切换到 HTTPS（{% if 'settings' in allowed %}<a href="{{ url('settings') }}#https">站点信息</a>{% else %}站点信息{% endif %}里能看到）。
+{% if not ip_list %}建议在 {% if 'config' in allowed %}<a href="{{ url('config.security') }}">配置 › 安全配置</a>{% else %}配置 › 安全配置{% endif %}的 IP 白名单里只填自己的 IP，或者只在自己电脑上运行后台。{% else %}已经开启 IP 白名单。不要在公共 Wi-Fi 下登录。{% endif %}</p>
+{% endif %}
+{% if initial_password %}
+<p class="flash error">你还在用初始密码，知道后台地址的人很容易猜到它。<a href="{{ url('wizard') }}">现在就改</a></p>
+{% endif %}
+{% if folder_default and 'config' in allowed %}
+<p class="flash error">后台文件夹的名字太容易猜到，别人很快就能找到登录页。<a href="{{ url('wizard') }}#folder">改一个名字</a></p>
+{% endif %}
+{% if db_default and 'config' in allowed %}
+<div class="flash error"><p>数据库还叫默认的 site.sqlite，容易被人猜到。改成随机的名字更安全。</p><form method="post" action="{{ url('config.db') }}" data-busy="正在改名…">{{ csrf_field() }}<button class="primary">随机改名</button></form></div>
+{% endif %}
+{% if failed_checks %}
+<p class="flash error">服务器有 {{ failed_checks }} 项运行环境检查没有通过，网站可能生成不了，或者不够安全。请到 {% if 'logs' in allowed %}<a href="{{ url('server') }}">日志 › 服务器信息</a>{% else %}日志 › 服务器信息{% endif %} 查看。</p>
+{% endif %}
+
+{# 访客统计: the totals for every role; who the visitors were only for one that may open 配置 › 统计. #}
+{{ m.visit_totals(visits) }}
+{% if not visits_on %}<p class="flash warn">访客统计已经关闭。 {% if 'config' in allowed %}<a href="{{ url('stats') }}">打开访客统计</a>{% else %}请管理员在 配置 › 统计 打开。{% endif %}</p>{% endif %}
+
+{# The state of the site: its last build and what would stop the next one. #}
+<div class="cols">
+<section class="card">
+  <h2>生成全站</h2>
+  {% if auto_build %}<p class="hint">每次保存修改后，网站都会自动重新生成。下面的按钮用来手动再生成一次。</p>{% else %}<p class="hint">保存的修改先留在后台，点「生成全站」才更新到网站上。可以改好几处，最后一起生成。</p>{% endif %}
+  {% if unpublished %}<p class="pending">有修改还没有生成到网站上，网站上还是上次生成的样子。</p>{% else %}<p>网站已经是最新的内容。</p>{% endif %}
+  {% if last %}
+  <p>上次生成：{{ last.time|date('Y-m-d H:i') }}，用时 {{ last.seconds }} 秒，
+    {% if last.ok %}<strong class="ok">成功</strong>：{{ last.pages }} 个页面，写入 {{ last.written }} 个文件，删除 {{ last.deleted }} 个文件。{% else %}<strong class="bad">失败</strong>，网站保持原样。{% endif %}</p>
+  {% if last.ok and last.warnings %}<ul class="warnings">{% for w in last.warnings %}<li>{{ w|tr }}</li>{% endfor %}</ul>{% endif %}
+  {% if not last.ok %}<pre class="report">{{ last.error|tr }}</pre>{% endif %}
+  {% else %}
+  <p>后台里还没有生成过。</p>
+  {% endif %}
+  <form method="post" action="{{ url('build') }}" data-busy="正在生成…">{{ csrf_field() }}<button class="primary">生成全站</button></form>
+</section>
+<section class="card">
+  <h2>内容检查</h2>
+  {% if problems %}
+  <p>下面的问题会让生成失败，请先改好：</p>
+  <ul class="problems">{% for p in problems|slice(0, 100) %}<li>{{ p|tr }}</li>{% endfor %}</ul>
+  {% if problems|length > 100 %}<p>还有 {{ problems|length - 100 }} 条没有列出。</p>{% endif %}
+  {% else %}
+  <p class="ok">启用的语言都翻译完整，网站设置也填好了。</p>
+  {% endif %}
+</section>
+</div>
+
+{% if checkable %}
+<section class="card">
+  <h2>网址检查</h2>
+  <p>像访客一样用网址请求数据库和程序文件，结果都应该是 403 或 404；再请求一个网页要用的文件，应该能打开。换主机、升级程序或改了主机设置以后再查一次。</p>
+  {% if exposure %}
+  <p>上次检查：{{ exposure.time|date('Y-m-d H:i') }}{% if not exposure.rows %}。后台和网站的网址都够不到这些文件（网站网址还是示例地址的话，没有检查网站）。{% endif %}</p>
+  {% if exposure.rows %}<table class="list"><tbody>
+  {% for e in exposure.rows %}<tr><td><code>{{ e[0] }}</code></td><td class="nowrap {{ e[1] == 'ok' ? 'ok' : 'bad' }}">{{ {ok: '✓', exposed: '✗ 能下载', blocked: '✗ 打不开', unknown: '? 请用浏览器打开看看'}[e[1]] }}（{{ e[2]|tr }}）</td></tr>{% endfor %}
+  </tbody></table>{% endif %}
+  {% else %}
+  <p class="pending">还没有检查过。</p>
+  {% endif %}
+  <form method="post" action="{{ url('check') }}" data-busy="正在检查…">{{ csrf_field() }}<button>检查一次</button></form>
+</section>
+{% endif %}
+
+{% if 'config' in allowed %}
+<div class="cols">
+<section class="card">
+  <div class="card-head"><h2>今天的访客</h2><a href="{{ url('stats') }}">全部访客统计</a></div>
+  {% if visitors %}<table class="list"><tbody>
+  {% for v in visitors %}<tr><td class="nowrap">{{ v.last|date('H:i') }}</td><td class="nowrap">{{ v.ip }}</td><td>{{ v.source ?: '直接访问' }}</td><td class="num nowrap">{{ v.views }} 次浏览</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p>今天还没有访客。</p>{% endif %}
+</section>
+<section class="card">
+  <h2>最近 30 天的来源</h2>
+  {% if sources %}<table class="list"><tbody>
+  {% for s in sources %}<tr><td>{{ s.source }}</td><td class="num nowrap">{{ s.visitors }} 位访客</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p>还没有从别的网站来的访客。</p>{% endif %}
+</section>
+</div>
+{% endif %}
+
+{# The log is 系统 › 日志: a role without it does not see who changed what or signed in from where. #}
+{% if 'logs' in allowed %}
+<div class="cols">
+<section class="card">
+  <div class="card-head"><h2>最近的修改</h2><a href="{{ url('logs') }}">全部日志</a></div>
+  {% if changes %}<table class="list brief"><tbody>
+  {% for l in changes %}<tr><td class="nowrap">{{ l.created_at|date('m-d H:i') }}</td><td>{{ l.username }}</td><td class="long" title="{{ l.message|tr }}">{{ l.message|tr }}</td></tr>{% endfor %}
+  </tbody></table>{% else %}<p>还没有修改。</p>{% endif %}
+</section>
+<section class="card">
+  <div class="card-head"><h2>最近的登录</h2><a href="{{ url('logs', {kind: 'login'}) }}">全部登录记录</a></div>
+  <table class="list brief"><tbody>
+  {% for l in logins %}<tr><td class="nowrap">{{ l.created_at|date('m-d H:i') }}</td><td>{{ l.username }}</td><td>{{ l.ip }}</td><td class="{{ l.type == 'login_ok' ? 'ok' : 'bad' }}">{{ l.type == 'login_ok' ? '成功' : (l.type == 'login_blocked' ? '锁定中' : '失败') }}</td></tr>{% else %}<tr><td>还没有登录记录。</td></tr>{% endfor %}
+  </tbody></table>
+</section>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,17 @@
+{# 一组软件的卡片：{include software from=栏目的网址名}。下载地址用「扩展 › 标签」的 download.网址名，没填就用这条内容的
+   「下载地址」；都没填，按钮自动不出现（{page:download} 是值，空的元素不输出；{label:…} 当成文字，不算空）。 #}
+<ul class="cards">
+{list {page:from}}
+{set get={label:download.[slug] default=[download]} code={label:source.[slug] default={label:github.[slug] default=''}}}
+<li class="card">
+<h3><span class="mark" aria-hidden="true">[mark]</span><a href="[link]">[title]</a></h3>
+<p>[intro]</p>
+<p class="actions">
+<a class="btn small gold" href="{page:get}">{label:product.download}</a>
+<a class="btn small ghost" href="{page:code}">{label:product.source}</a>
+</p>
+</li>
+{else}
+<li class="soon">{label:common.soon}</li>
+{/list}
+</ul>

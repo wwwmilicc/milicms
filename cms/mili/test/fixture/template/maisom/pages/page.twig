@@ -1,0 +1,19 @@
+{# The generic single page, such as About us: the column is the page; its content is shown as an entry's fields
+   (partials/entry-fields.twig). Its name is the content's title, else the column's name. #}
+{set name={content:title default={sort:name}}}
+{set title='{page:name} — MAISOM' description={sort:intro}}
+{include header}
+<div class="page-head">
+<div class="container">
+{include breadcrumb}
+<h1 class="page-title">{page:name}</h1>
+<p class="page-intro">{sort:intro}</p>
+</div>
+</div>
+<div class="entry-body">
+<div class="container">
+{include entry-fields}
+</div>
+</div>
+{include oem-band}
+{include footer}

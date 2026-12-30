@@ -1,0 +1,49 @@
+{# 横幅：「扩展 › 轮播图片」的 home 组，一张图片一屏，标题、副标题和链接都在后台改。左右滑动、上一张下一张、圆点、
+   暂停都在 site.js（找 data-slider）；没有脚本时照样能滑动。圆点把同一组再列一遍，只有一张时不出现。
+   一张图片也没有时，输出 {else} 后面的。 #}
+<section class="hero">
+<div class="wrap">
+<h1 class="hero-line">{site:title}</h1>
+<div class="slider" data-slider role="region" aria-roledescription="carousel" aria-label="{label:hero.label}">
+<div class="hero-mili" data-millie="wave" aria-hidden="true"></div>
+<div class="slides">
+{slide home}
+<article class="slide">
+<div class="slide-text">
+<h2>[title]</h2>
+<p>[subtitle]</p>
+<p><a class="more" href="[link]">{label:hero.more}</a></p>
+</div>
+<img class="slide-pic" src="[src]" alt="" width="1120" height="700" {lazy}>
+</article>
+{else}
+<article class="slide">
+<div class="slide-text">
+<h2>{site:siteName}</h2>
+<p>{site:description}</p>
+</div>
+<img class="slide-pic" src="/assets/img/home-tags.webp" alt="" width="1120" height="700" {lazy}>
+</article>
+{/slide}
+</div>
+<div class="hero-bar">
+<p class="actions">
+<a class="btn gold" href="{page:download default='#download'}">{label:hero.download}</a>
+<a class="btn light" href="{sort:link manual}">{sort:name manual}</a>
+<a class="btn light" href="{page:github}">GitHub</a>
+<a class="btn light" href="{page:cnb}">CNB</a>
+<a class="btn light" href="{page:source}">{label:product.source}</a>
+</p>
+<div class="slider-ctrl">
+<button class="slider-prev" type="button" aria-label="{label:hero.prev}"></button>
+<div class="slider-dots">
+{slide home}<button type="button" aria-label="[i]. [title]"{if [i]=1} aria-current="true"{/if}></button>{/slide}
+</div>
+<button class="slider-next" type="button" aria-label="{label:hero.next}"></button>
+<button class="slider-pause" type="button" aria-label="{label:hero.pause}" aria-pressed="false"></button>
+</div>
+</div>
+</div>
+</div>
+</section>
+<script src="/assets/js/millie.js" defer></script>

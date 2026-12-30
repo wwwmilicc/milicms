@@ -1,0 +1,30 @@
+{# 多语言和 SEO。代码框里的地址是这一页真的值，和 header.twig 写进 <head> 的一样 #}
+<section class="block dark" id="seo">
+<div class="wrap">
+<header class="section-head">
+<h2>{label:home.seo.title}</h2>
+<p>{label:home.seo.text}</p>
+</header>
+<div class="pair">
+<figure class="head-code">
+<figcaption>{label:home.seo.code}</figcaption>
+<pre class="code">&lt;link rel="canonical" href="<b>{lang:url}</b>"&gt;
+{lang}&lt;link rel="alternate" hreflang="<b>[hreflang]</b>" href="<b>[url]</b>"&gt;
+{/lang}&lt;meta property="og:title" content="<b>{page:title}</b>"&gt;
+&lt;meta property="og:locale" content="<b>{lang:og_locale}</b>"&gt;
+&lt;script type="application/ld+json"&gt;…&lt;/script&gt;</pre>
+</figure>
+<dl class="ticks">
+<div><dt>{label:home.seo1.name}</dt><dd>{label:home.seo1.text}</dd></div>
+<div><dt>{label:home.seo2.name}</dt><dd>{label:home.seo2.text}</dd></div>
+<div><dt>{label:home.seo3.name}</dt><dd>{label:home.seo3.text}</dd></div>
+<div><dt>{label:home.seo4.name}</dt><dd>{label:home.seo4.text}</dd></div>
+<div><dt>{label:home.seo5.name}</dt><dd>{label:home.seo5.text}</dd></div>
+</dl>
+</div>
+<aside class="aside">
+<h3>{label:home.geo.title}</h3>
+<p>{label:home.geo.text}</p>
+</aside>
+</div>
+</section>

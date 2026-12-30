@@ -1,0 +1,31 @@
+{# 新闻列表（新闻模型的列表页模板）：新的在前，一页 12 条，下面有分页条。 #}
+{include header}
+<section class="page-head">
+<div class="wrap narrow">
+{include breadcrumb}
+<h1>{sort:name}</h1>
+<p class="lead">{sort:intro}</p>
+{include sections}
+{include millie pose=happy}
+</div>
+</section>
+<div class="wrap page-body narrow">
+<ul class="entries">
+{list order=date num=12 page}
+<li>
+<a href="[link]">
+<img src="[cover]" alt="" {lazy}>
+<span class="entry-text">
+<strong>[title]</strong>
+<time datetime="[date]">[date]</time>
+<span>[summary]</span>
+</span>
+</a>
+</li>
+{else}
+<li class="soon">{label:common.soon}</li>
+{/list}
+</ul>
+{include pagebar}
+</div>
+{include footer}
