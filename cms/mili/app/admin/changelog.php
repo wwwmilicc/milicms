@@ -8,6 +8,14 @@
 declare(strict_types=1);
 
 return [
+    ['version' => '3.22', 'date' => '2026-12-30', 'items' => [
+        [
+            'zh' => '「日志 › CMS 介绍」里「作者的话」更新了文字。MILICMS 调试器 v1.7.12 里也已更新。',
+            'en' => 'The words from the author on the page about the CMS (under Logs) have been revised. The MILICMS debugger v1.7.12 has this too.',
+            'fr' => 'Le mot de l’auteur, sur la page de présentation du CMS (dans les journaux), a été revu. Le débogueur MILICMS v1.7.12 en profite aussi.',
+            'es' => 'Se ha revisado el texto del autor en la página de presentación del CMS (en los registros). El depurador MILICMS v1.7.12 también lo incluye.',
+        ],
+    ]],
     ['version' => '3.21', 'date' => '2026-12-30', 'items' => [
         [
             'zh' => '「生成模板」做出的模板，导入初始内容后语言的名称不对的问题已经修好：中文网页的语言以前显示成「案例」，现在是「中文」；英文网页的以前是「Cases」，现在是「English」。MILICMS 调试器 v1.7.11 里也已更新。',

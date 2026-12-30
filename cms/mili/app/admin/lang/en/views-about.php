@@ -8,7 +8,7 @@ return [
     '官方网站' => 'Website',
 
     '作者的话' => 'A word from the author',
-    '我在 IT 行业做了 17 年。2010 年第一次接触 ASPCMS，从那时起心里就有一个执念：有一天，也要做一款属于自己的 CMS，轻量、灵活。' => 'I have worked in IT for 17 years. In 2010 I came across ASPCMS for the first time, and one thought has stayed with me ever since: one day I would make a CMS of my own, light and flexible.',
+    '第一次接触 ASPCMS 的时候，我心里就有了一个执念：有一天，也要做一款属于自己的 CMS，轻量、灵活。' => 'When I first came across ASPCMS, one thought took hold and has stayed with me ever since: one day I would make a CMS of my own, light and flexible.',
     '这个念头一直没有放下。如今 AI 也能动手做网站了，我希望这套系统不只人用着顺手，AI 也读得懂、写得对，用 AI 制作内容网站更方便；后台、标签和模板都是现成的，大家不必再重复造轮子。' => 'I never let go of it. Now that AI can build websites too, I want this system to be easy for people to use and just as easy for an AI to read and to write for, so that making a content website with AI becomes simpler. The admin, the tags and the themes are ready-made, and nobody has to reinvent the wheel.',
     '感谢克劳德小姐（Claude）的支持，让我今天有机会实现这个梦想。' => 'Thank you, Miss Claude, for the support that gives me the chance to make this dream come true today.',
     '为了纪念我的比熊犬米莉，这套系统取名「米莉CMS」，并在 GitHub 上开源。希望它也像这只可爱的比熊一样：亲和优雅，简单易用。' => 'The system is named MILICMS in memory of Mili, my bichon frise, and it is open source on GitHub. May it be like that lovable little dog: friendly and graceful, simple and easy to use.',
